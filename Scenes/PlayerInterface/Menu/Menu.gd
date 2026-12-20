@@ -15,6 +15,7 @@ func toggle(value = null):
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_CAPTURED)
 	return visible
 
+
 func _on_quit_pressed() -> void:
 	OneCut.quit()
 

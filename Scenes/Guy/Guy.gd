@@ -344,7 +344,6 @@ func wall_jump() -> bool:
 	if is_wallhanging():
 		velocity.y = -sqrt(JUMP_BASE_HEIGHT * 1960)
 		velocity.x = -wall_side * BASE_SPEED
-		double_jump_charges
 		return true
 	else:
 		return false

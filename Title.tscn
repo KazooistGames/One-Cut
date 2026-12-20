@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://ctx8sh1x6ntxw"]
 
-[ext_resource type="FontFile" uid="uid://mt1m03dm3kgr" path="res://_resources/Requiem Bold.otf" id="1_c0dwi"]
+[ext_resource type="FontFile" uid="uid://mt1m03dm3kgr" path="res://_resources/Requiem Bold.otf" id="1_bd6lo"]
 
 [node name="Title" type="MarginContainer" unique_id=1791123131]
 anchors_preset = 15
@@ -28,7 +28,7 @@ size_flags_vertical = 1
 theme_override_colors/font_shadow_color = Color(0, 0.81960785, 0, 0)
 theme_override_colors/font_outline_color = Color(0.1764706, 0, 1, 1)
 theme_override_constants/outline_size = 12
-theme_override_fonts/font = ExtResource("1_c0dwi")
+theme_override_fonts/font = ExtResource("1_bd6lo")
 theme_override_font_sizes/font_size = 48
 text = "Kazooist Games"
 horizontal_alignment = 1

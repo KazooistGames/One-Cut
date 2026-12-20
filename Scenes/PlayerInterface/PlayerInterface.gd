@@ -20,9 +20,9 @@ func _ready():
 	
 # always processed
 func _input(event: InputEvent) -> void:
-	if OneCut.game_state == OneCut.GameState.boot:
+	if OneCut.at_title():
 		if event.is_pressed():
-			OneCut.load_scene(OneCut.HOME)
+			OneCut.load_scene(OneCut.HOME_PATH)
 	elif event.is_action_pressed('Escape'):
 		menu.toggle()
 

@@ -1,11 +1,13 @@
 extends Node
 
-const PORT : int = 9999
-const MAX_CONNECTIONS : int = 2
 
 '''
-manages player connectivity and provides gameplay harness lifecycle API
+manages player connectivity and provides gameplay harness lifecycle API.
+Listens to global scene lifecycle and ensures GUY allocation is correct 
 '''
+
+const PORT : int = 9999
+const MAX_CONNECTIONS : int = 2
 
 var player_guys : Dictionary[int, Guy] = {}
 var player_harnesses : Dictionary[int, GameplayHarness] = {}
@@ -14,13 +16,21 @@ enum Transport {
 	enet,
 	steam
 }
+
 var network_transport : Transport = Transport.enet
 
 @onready var guy_prefab := preload("res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn")
 
 
+func _ready():
+	OneCut.loaded_map.connect(setup_for_map)
+	OneCut.loading.connect(despawn_players)
+
+func setup_for_map():
+	#add host automatically		
+	add_player_to_match(1)	
+
 func add_player_to_match(peer_id : int):
-	
 	var position : Vector2i = Vector2i(250, -50)
 	var new_guy : Guy = guy_prefab.instantiate()
 	new_guy.name = str(peer_id)
@@ -28,7 +38,6 @@ func add_player_to_match(peer_id : int):
 
 	var new_harness : GameplayHarness = GameplayHarness.new()
 	new_guy.add_child(new_harness)
-	
 	new_guy.position = position
 	
 	player_harnesses[peer_id] = new_harness
@@ -38,6 +47,7 @@ func add_player_to_match(peer_id : int):
 		PlayerInterface.camera.target_guy = new_guy
 		
 	return new_guy
+
 
 func remove_player_from_match(peer_id : int):
 	assert(peer_id != multiplayer.multiplayer_peer.get_unique_id())
@@ -61,8 +71,8 @@ func try_create_match():
 			_host_enet()
 		Transport.steam:
 			return
+
 			
-	add_player_to_match(1)	
 			
 func try_join_match():
 	match network_transport:
@@ -104,7 +114,6 @@ func _join_enet(ip_address):
 
 	
 func _teardown_enet():
-	
 	if multiplayer.multiplayer_peer == null:
 		return
 		

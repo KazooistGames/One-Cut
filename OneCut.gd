@@ -1,6 +1,7 @@
 extends Node
 
-const HOME = "res://Scenes/Map/Home.tscn"
+const TITLE_PATH = "res://TITLE.tscn"
+const HOME_PATH = "res://Scenes/Map/HOME.tscn"
 const GAMEPLAY_RESOLUTION := Vector2i(480, 270)
 
 # collision layers:
@@ -10,66 +11,70 @@ enum LAYER{
 	OBSTACLES = 1 << 4
 }
 
-enum GameState{
-	boot = -1,
-	home = 0,
-	session = 1,
-	loading = 2,
-}
-var game_state : GameState = GameState.boot
+
 var active_scene : Node
+var target_scene : Node
 var true_map_size : Vector2i
 
-signal changed_scene
+
+signal loading()
+signal loaded_map()
+
 
 func _ready():
-	get_window().content_scale_size = GAMEPLAY_RESOLUTION
+	
 	active_scene = get_tree().current_scene
-
+	get_window().content_scale_size = GAMEPLAY_RESOLUTION
 	
 func load_scene(scene_path : String) -> void:
-	
 	assert(scene_path != '')
-	if active_scene == null:
-		pass
-	elif active_scene.scene_file_path == scene_path:
+	assert(active_scene != null)
+	if active_scene.scene_file_path == scene_path:
 		push_warning('scene already loaded, reloading: ', scene_path)
 		
-	var scene_prefab = load(scene_path)
-	assert(scene_prefab != null)
-	
 	PlayerInterface.fade_out()
 	await PlayerInterface.faded_out	
+	loading.emit()
 	
-	game_state = GameState.loading
+	var new_scene = load(scene_path).instantiate()
+	active_scene.queue_free()
+	add_child(new_scene)
 
-	var new_map = scene_prefab.instantiate()
-	if active_scene != null:
-		active_scene.queue_free()
+	if new_scene is Map: # custom business logic for our map generation
+		await new_scene.built
 		
-	active_scene = new_map
-	add_child(active_scene)
-	
-	if active_scene is Map:
-		await active_scene.built
-	
-	if active_scene.scene_file_path == HOME:
-		game_state = GameState.home
-	else:
-		game_state = GameState.session
-		
-	changed_scene.emit()
+	active_scene = new_scene
+	loaded_map.emit()
 	PlayerInterface.fade_in()
 
 
 func quit() -> void:
-	if game_state == GameState.loading:
+	if is_loading():
 		return
-	elif active_scene.scene_file_path == HOME:
+	elif active_scene == null:
 		get_tree().quit()
+	elif is_home():
+		load_scene(TITLE_PATH)
 	else:
-		load_scene(HOME)
-		
+		load_scene(HOME_PATH)
+
+
+func at_title() -> bool:
+	if active_scene == null: return false
+	return active_scene.scene_file_path == TITLE_PATH
+	
+func is_home() -> bool:
+	if active_scene == null: return false
+	return false if active_scene == null else active_scene.scene_file_path == HOME_PATH
+
+func is_loading() -> bool:
+	if active_scene == null: return false
+	return active_scene == null and target_scene != null
+
+func is_playing() -> bool:
+	if active_scene == null: return false
+	return not is_home() and active_scene != null
+
 
 static func unit_parabola(x:float, period:float):
 		var scaled_x = (x-period) / period

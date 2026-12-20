@@ -253,7 +253,7 @@ func get_cell_column(x_index : int) -> Array[Cell]:
 	return results
 
 
-func extend(direction : Vector2i, count : int = 1, fill : Cell = null):
+func extend(direction : Vector2i, count : int = 1, fill_cell : Cell = null):
 	assert([Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].has(direction))
 	assert(count >= 1)
 	var edge : Vector2i
@@ -281,11 +281,11 @@ func extend(direction : Vector2i, count : int = 1, fill : Cell = null):
 	for i in (corner_range):
 		init_cell(coordinates)
 		if fill != null:
-			collapse_cell(coordinates, fill)
+			collapse_cell(coordinates, fill_cell)
 		coordinates += increment
 		
 	if count > 1:
-		extend(direction, count-1, fill)
+		extend(direction, count-1, fill_cell)
 	
 
 func fill(content : Array[Cell], start_coordinate : Vector2i, increment : Vector2i):

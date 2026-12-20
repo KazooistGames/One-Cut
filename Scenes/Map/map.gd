@@ -13,8 +13,8 @@ signal reset
 func _ready() -> void:
 	chunk_box = Node2D.new()
 	add_child(chunk_box)
-	built.connect(Lobby.spawn_player)
-	reset.connect(Lobby.despawn_players)
+	#built.connect(Lobby.spawn_player)
+	#reset.connect(Lobby.despawn_players)
 	
 	
 #TODO: rebuild this into some sort of testing harness outside the core code
@@ -77,7 +77,6 @@ func extrude_chunk(origin_chunk_coords : Vector2i, direction : Vector2i, cell_te
 			
 	var new_coords := origin_chunk_coords + direction		
 	var new_chunk = spawn_chunk(new_coords, base.actual_size, base.corner_min, cell_templates)	
-	var cell_coordinates := seed_cell_start_coord
 	new_chunk.fill(source_border_cells, seed_cell_start_coord, seed_cell_increment)	
 	return new_chunk
 	

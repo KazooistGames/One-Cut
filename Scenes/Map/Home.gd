@@ -2,10 +2,10 @@ class_name Home extends Map
 
 const MAP_SIZE := Vector2i(12, 5)
 
+
 func _ready() -> void:
 	super._ready()
 	build()
-
 
 
 func build():

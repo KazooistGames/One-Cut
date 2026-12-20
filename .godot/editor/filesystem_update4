@@ -11,3 +11,8 @@ res://Scenes/Map/Chunk/chunk.tscn
 res://Scenes/Map/Cell/cell.gd
 res://Scenes/Map/Chunk/chunk.gd
 res://OneCut.gd
+res://Scenes/PlayerInterface/Menu/Menu.tscn
+res://Scenes/Lobby/Lobby.tscn
+res://Scenes/Map/map.gd
+res://Scenes/Map/Home.gd
+res://TITLE.tscn

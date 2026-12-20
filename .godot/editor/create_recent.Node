@@ -12,4 +12,3 @@ Area2D
 CanvasLayer
 Sprite2D
 CollisionPolygon2D
-Camera2D
