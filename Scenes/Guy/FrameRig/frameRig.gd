@@ -62,6 +62,7 @@ func _physics_process(delta: float) -> void:
 	if hitbox != null:
 		_simulate_current_frame(hitbox, sheet.hit_frames)
 
+
 func _get_next_frame():
 	if current_frame_index < sheet.last_i:
 		current_frame_index += 1	
@@ -128,7 +129,7 @@ func equalize_box_colliders(box_frames : Array[BoxSheet], container : Node2D):
 		var new_col = CollisionShape2D.new()
 		new_col.shape = CapsuleShape2D.new()
 		colliders.append(new_col)
-		container.add_child(new_col)
+		container.add_child.call_deferred(new_col)
 	while(colliders.size() > box_frames.size()):	
 		colliders.pop_back().queue_free()
 	assert(colliders.size() == box_frames.size())

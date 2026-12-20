@@ -159,7 +159,7 @@ func _movement(delta : float) -> void:
 		''' 
 		velocity.y += 980 * delta	# gravity
 		
-		if is_wallhanging(): # grapple wall 
+		if is_wallhanging() and stance == Stance.ready: # grapple wall 
 			#velocity.x = 0
 			velocity.y = min(velocity.y, 0.0)
 
