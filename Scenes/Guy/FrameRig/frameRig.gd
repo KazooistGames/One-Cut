@@ -36,7 +36,7 @@ signal finished()
 @onready var hurtbox : HurtBox = $hurtBox
 @onready var guy : Guy = get_parent()
 
-func _ready() -> void:
+func _enter_tree() -> void:
 	sheet = $ready #guarantees it isnt null on load..
 
 func _physics_process(delta: float) -> void:
@@ -60,6 +60,7 @@ func _physics_process(delta: float) -> void:
 	if hurtbox != null:
 		_simulate_current_frame(hurtbox, sheet.hurt_frames)
 	if hitbox != null:
+		
 		_simulate_current_frame(hitbox, sheet.hit_frames)
 
 
@@ -128,10 +129,12 @@ func equalize_box_colliders(box_frames : Array[BoxSheet], container : Node2D):
 	while(colliders.size() < box_frames.size()):
 		var new_col = CollisionShape2D.new()
 		new_col.shape = CapsuleShape2D.new()
+		container.add_child(new_col)
 		colliders.append(new_col)
-		container.add_child.call_deferred(new_col)
+		
 	while(colliders.size() > box_frames.size()):	
 		colliders.pop_back().queue_free()
+		
 	assert(colliders.size() == box_frames.size())
 	for i in range(box_frames.size()):
 		if box_frames[i].type == BoxSheet.Type.hurt:
@@ -145,10 +148,11 @@ func equalize_box_colliders(box_frames : Array[BoxSheet], container : Node2D):
 			
 func set_collider_frame(collider : CollisionShape2D, frames : BoxSheet, active_frame_index : int):
 	# uses ternaries as null coalescion to avoid editor error spam
-	var frame_offset = frames.offset[active_frame_index] if active_frame_index >= 0 and active_frame_index < frames.offset.size() else null
-	var frame_radius = frames.radius[active_frame_index] if active_frame_index >= 0 and active_frame_index < frames.radius.size() else null
-	var frame_height = frames.height[active_frame_index] if active_frame_index >= 0 and active_frame_index < frames.height.size() else null
-	var frame_rotation = frames.rotation[active_frame_index] if active_frame_index >= 0 and active_frame_index < frames.rotation.size() else null
+	var index = active_frame_index
+	var frame_offset = frames.offset[index] if index >= 0 and index < frames.offset.size() else null
+	var frame_radius = frames.radius[index] if index >= 0 and index < frames.radius.size() else null
+	var frame_height = frames.height[index] if index >= 0 and index < frames.height.size() else null
+	var frame_rotation = frames.rotation[index] if index >= 0 and index < frames.rotation.size() else null
 	
 	if frame_offset != null:
 		frame_offset.x *= -guy.facing_direction 

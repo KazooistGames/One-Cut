@@ -16,3 +16,4 @@ res://Scenes/Lobby/Lobby.tscn
 res://Scenes/Map/map.gd
 res://Scenes/Map/Home.gd
 res://TITLE.tscn
+res://Scenes/Guy/FrameRig/frameRig.gd
