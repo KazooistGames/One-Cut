@@ -42,7 +42,6 @@ func load_scene(scene_path : String) -> void:
 	await PlayerInterface.faded_out	
 	
 	game_state = GameState.loading
-	Lobby.despawn_players()
 
 	var new_map = scene_prefab.instantiate()
 	if active_scene != null:
@@ -53,8 +52,6 @@ func load_scene(scene_path : String) -> void:
 	
 	if active_scene is Map:
 		await active_scene.built
-		
-	
 	
 	if active_scene.scene_file_path == HOME:
 		game_state = GameState.home

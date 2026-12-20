@@ -7,8 +7,8 @@ const MAX_CONNECTIONS : int = 2
 manages player connectivity and provides gameplay harness lifecycle API
 '''
 
-var player_guys : Array[Guy] = []
-var player_harnesses : Array[GameplayHarness] = []
+var player_guys : Dictionary[int, Guy] = {}
+var player_harnesses : Dictionary[int, GameplayHarness] = {}
 
 enum Transport {
 	enet,
@@ -19,53 +19,69 @@ var network_transport : Transport = Transport.enet
 @onready var guy_prefab := preload("res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn")
 
 
-func add_player_to_match():
-	#TODO: take a peer_id and set the name + owner for netcode
-	var new_guy := spawn_player()
-
-func remove_player_from_match():
-	#TODO: remove harness and tear down peer connection
-	return
-
-func spawn_player(position : Vector2i = Vector2i(250, -50)) -> Guy:
-	var new_guy : Guy = guy_prefab.instantiate()
-	player_guys.append(new_guy)
-	add_child(new_guy)
+func add_player_to_match(peer_id : int):
 	
+	var position : Vector2i = Vector2i(250, -50)
+	var new_guy : Guy = guy_prefab.instantiate()
+	new_guy.name = str(peer_id)
+	add_child(new_guy)
+
 	var new_harness : GameplayHarness = GameplayHarness.new()
-	player_harnesses.append(new_harness)
 	new_guy.add_child(new_harness)
 	
-	PlayerInterface.camera.target_guy = new_guy
 	new_guy.position = position
-
-	return new_guy
 	
+	player_harnesses[peer_id] = new_harness
+	player_guys[peer_id] = new_guy
+
+	if peer_id == multiplayer.multiplayer_peer.get_unique_id():
+		PlayerInterface.camera.target_guy = new_guy
+		
+	return new_guy
+
+func remove_player_from_match(peer_id : int):
+	assert(peer_id != multiplayer.multiplayer_peer.get_unique_id())
+	player_guys[peer_id].queue_free()
+	player_guys.erase(peer_id)
+	player_harnesses.erase(peer_id)
+	return
+
 	
 func despawn_players():
-	for guy in player_guys:
+	PlayerInterface.camera.target_guy = null
+	for guy in player_guys.values():
 		guy.queue_free()
 	player_guys.clear()
-	PlayerInterface.camera.target_guy = null
+	player_harnesses.clear()
 	
 	
-func try_create_game():
+func try_create_match():
 	match network_transport:
 		Transport.enet:
 			_host_enet()
 		Transport.steam:
 			return
 			
+	add_player_to_match(1)	
 			
-func try_join_game():
+func try_join_match():
 	match network_transport:
 		Transport.enet:
 			#TODO: get the host ip from somewhere
-			var host_ip
+			var host_ip = '127.0.0.1' # local testing with 2 sessions in one machine
 			_join_enet(host_ip)
 		Transport.steam:
 			return
-			
+		
+		
+func try_leave_match():
+	match network_transport:
+		Transport.enet:
+			_teardown_enet()
+		Transport.steam:
+			return
+	despawn_players()
+		
 		
 func _host_enet():
 	var peer := ENetMultiplayerPeer.new()
@@ -74,6 +90,7 @@ func _host_enet():
 		return error_code
 	multiplayer.multiplayer_peer = peer
 	multiplayer.peer_connected.connect(add_player_to_match)
+	multiplayer.peer_disconnected.connect(remove_player_from_match)
 
 
 func _join_enet(ip_address):
@@ -82,3 +99,24 @@ func _join_enet(ip_address):
 	if error_code: 
 		return error_code
 	multiplayer.multiplayer_peer = peer
+	multiplayer.connection_failed.connect(try_leave_match)
+	multiplayer.server_disconnected.connect(try_leave_match)
+
+	
+func _teardown_enet():
+	
+	if multiplayer.multiplayer_peer == null:
+		return
+		
+	if multiplayer.is_server():
+		multiplayer.peer_connected.disconnect(add_player_to_match)
+		multiplayer.peer_disconnected.disconnect(remove_player_from_match)
+	else:
+		multiplayer.server_disconnected.disconnect(try_leave_match)
+		multiplayer.connection_failed.disconnect(try_leave_match)
+		
+	multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = null		
+		
+		
+		

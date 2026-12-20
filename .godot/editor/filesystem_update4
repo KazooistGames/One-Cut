@@ -10,3 +10,4 @@ res://addons/godotsteam/editor/updater.tres
 res://Scenes/Map/Chunk/chunk.tscn
 res://Scenes/Map/Cell/cell.gd
 res://Scenes/Map/Chunk/chunk.gd
+res://OneCut.gd

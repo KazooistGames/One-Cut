@@ -154,10 +154,7 @@ func collapse_cell(coordinates : Vector2i, chosen : Cell, inhibit_entropy := fal
 		if not neighbor_coordinates in grid_cells:		
 			entropy_propagation_queue.push_back(coordinates + neighbor_offset)
 		
-
 		
-	
-	
 func valid_neighbor_offsets(coordinates : Vector2i) -> Array[Vector2i]:
 	var results : Array[Vector2i] = []
 	if coordinates.x > corner_min.x:
