@@ -20,7 +20,7 @@ func _ready():
 	
 # always processed
 func _input(event: InputEvent) -> void:
-	if OneCut.at_title():
+	if OneCut.at_title() and not OneCut.is_loading():
 		if event.is_pressed():
 			OneCut.load_scene(OneCut.HOME_PATH)
 	elif event.is_action_pressed('Escape'):

@@ -16,34 +16,35 @@ var active_scene : Node
 var target_scene : Node
 var true_map_size : Vector2i
 
-
 signal loading()
 signal loaded_map()
 
-
 func _ready():
-	
 	active_scene = get_tree().current_scene
+	target_scene = active_scene
 	get_window().content_scale_size = GAMEPLAY_RESOLUTION
+	
 	
 func load_scene(scene_path : String) -> void:
 	assert(scene_path != '')
 	assert(active_scene != null)
+
 	if active_scene.scene_file_path == scene_path:
 		push_warning('scene already loaded, reloading: ', scene_path)
-		
+	
+	target_scene = load(scene_path).instantiate()
+	
 	PlayerInterface.fade_out()
 	await PlayerInterface.faded_out	
 	loading.emit()
-	
-	var new_scene = load(scene_path).instantiate()
 	active_scene.queue_free()
-	add_child(new_scene)
 
-	if new_scene is Map: # custom business logic for our map generation
-		await new_scene.built
+	add_child(target_scene)
+
+	if target_scene is Map: # custom business logic for our map generation
+		await target_scene.built
 		
-	active_scene = new_scene
+	active_scene = target_scene
 	loaded_map.emit()
 	PlayerInterface.fade_in()
 
@@ -68,12 +69,11 @@ func is_home() -> bool:
 	return false if active_scene == null else active_scene.scene_file_path == HOME_PATH
 
 func is_loading() -> bool:
-	if active_scene == null: return false
-	return active_scene == null and target_scene != null
+	return active_scene != target_scene
 
 func is_playing() -> bool:
 	if active_scene == null: return false
-	return not is_home() and active_scene != null
+	return not(at_title() or is_home() or is_loading())
 
 
 static func unit_parabola(x:float, period:float):

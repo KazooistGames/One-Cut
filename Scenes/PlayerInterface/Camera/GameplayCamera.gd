@@ -40,10 +40,8 @@ func _ready():
 	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 	window.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER
 	
-	# Actual window size on screen
-	window.size = WINDOW_RESOLUTION
-	# Internal resolution the game renders at
-	window.content_scale_size = GAMEPLAY_RESOLUTION
+	window.size = WINDOW_RESOLUTION	# Actual window size on screen
+	window.content_scale_size = GAMEPLAY_RESOLUTION	# Internal resolution the game renders at
 	
 	OneCut.loaded_map.connect(assert_render_resolution)
 
@@ -63,7 +61,6 @@ func _physics_process(delta: float) -> void:
 	elif target_guy != null:
 		track_guy_horizontally(delta)
 		track_guy_vertically(delta)
-
 
 	
 func track_guy_horizontally(_delta):
@@ -133,6 +130,7 @@ func assert_render_resolution():
 	
 	if OneCut.at_title(): # render for title screen
 		get_window().content_scale_size = GAMEPLAY_RESOLUTION
+		position = Vector2i.ZERO
 		PlayerInterface.camera.fixed = false
 		PlayerInterface.menu.toggle(false)	
 			

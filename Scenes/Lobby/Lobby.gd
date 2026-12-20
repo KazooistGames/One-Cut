@@ -26,16 +26,19 @@ func _ready():
 	OneCut.loaded_map.connect(setup_for_map)
 	OneCut.loading.connect(despawn_players)
 
+
 func setup_for_map():
-	#add host automatically		
-	add_player_to_match(1)	
+	if OneCut.is_playing() or OneCut.is_home():	
+		add_player_to_match(1)	# add local player automatically		
+
 
 func add_player_to_match(peer_id : int):
 	var position : Vector2i = Vector2i(250, -50)
 	var new_guy : Guy = guy_prefab.instantiate()
 	new_guy.name = str(peer_id)
 	add_child(new_guy)
-
+	
+	#TODO handoff ownership	
 	var new_harness : GameplayHarness = GameplayHarness.new()
 	new_guy.add_child(new_harness)
 	new_guy.position = position
@@ -45,7 +48,7 @@ func add_player_to_match(peer_id : int):
 
 	if peer_id == multiplayer.multiplayer_peer.get_unique_id():
 		PlayerInterface.camera.target_guy = new_guy
-		
+	
 	return new_guy
 
 
