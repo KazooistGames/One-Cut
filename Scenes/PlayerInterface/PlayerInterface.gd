@@ -20,9 +20,9 @@ func _ready():
 	
 # always processed
 func _input(event: InputEvent) -> void:
-	if NinjaBossFight.game_state == NinjaBossFight.GameState.boot:
+	if OneCut.game_state == OneCut.GameState.boot:
 		if event.is_pressed():
-			NinjaBossFight.load_scene(NinjaBossFight.HOME)
+			OneCut.load_scene(OneCut.HOME)
 	elif event.is_action_pressed('Escape'):
 		menu.toggle()
 

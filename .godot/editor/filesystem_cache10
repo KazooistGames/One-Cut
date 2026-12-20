@@ -1,7 +1,7 @@
 63f7b34db8d8cdea90c76aacccf841ec
-::res://::1797723167
+::res://::1797732210
 NinjaBossFight.gd::GDScript::4272939672952730757::1796529632::0::1::::<>Node<><>0<>0<><>::
-Title.tscn::PackedScene::6155946298819114408::1797723167::0::1::::<><><>0<>0<><>::uid://mt1m03dm3kgr::::res://_resources/Requiem Bold.otf
+Title.tscn::PackedScene::6155946298819114408::1797732210::0::1::::<><><>0<>0<><>::uid://mt1m03dm3kgr::::res://_resources/Requiem Bold.otf
 ::res://_archive/::1795814713
 atmosphere.png::CompressedTexture2D::3904215178059579040::1795814713::1795814713::1::::<><><>0<>0<>745736e6aef90fa2feb0945965f27f11<>res://.godot/imported/atmosphere.png-1fc6ade16af5dc3cadae19860915dfce.ctex::
 dirt.png::CompressedTexture2D::7079345210891627980::1795814713::1795814713::1::::<><><>0<>0<>04dd036b6c29fbd71a621cb07ffb0206<>res://.godot/imported/dirt.png-4505924153ed48bc625dc779f566ecda.ctex::
@@ -13,6 +13,26 @@ README.md::TextFile::-1::1795814713::0::1::::<><><>0<>0<><>::
 Requiem Bold.otf::FontFile::883090728814043013::1673793840::1796528600::1::::<><><>0<>0<>099b4d4c080965f0ead7a05c74abd63d<>res://.godot/imported/Requiem Bold.otf-0724d984adf3f05998a92527bbff2d6e.fontdata::
 ::res://_tests/::1795814713
 Test.tscn::PackedScene::8362263665702462238::1795814713::0::1::::<><><>0<>0<><>::
+::res://addons/::1797729196
+::res://addons/godotsteam-4.24-gdextension-plugin-4.4-3/::1797729196
+::res://addons/godotsteam-4.24-gdextension-plugin-4.4-3/addons/::1797729196
+::res://addons/godotsteam-4.24-gdextension-plugin-4.4-3/addons/godotsteam/::1797729199
+godotsteam.gdextension::GDExtension::1429942640880274625::1797729145::0::1::::<><><>0<>0<><>::
+godotsteam_plugin.gd::GDScript::3760372618818852495::1797729145::0::1::::GodotSteamPlugin<>EditorPlugin<><>0<>1<><>::
+license.md::TextFile::-1::1797729145::0::1::::<><><>0<>0<><>::
+plugin.cfg::TextFile::-1::1797729145::0::1::::<><><>0<>0<><>::
+readme.md::TextFile::-1::1797729145::0::1::::<><><>0<>0<><>::
+::res://addons/godotsteam-4.24-gdextension-plugin-4.4-3/addons/godotsteam/androidarm64/::1797729196
+::res://addons/godotsteam-4.24-gdextension-plugin-4.4-3/addons/godotsteam/editor/::1797729196
+updater.tres::Theme::3010334859058173464::1797729145::0::1::::<><><>0<>0<><>::
+updating.gd::GDScript::6963905025587561942::1797729145::0::1::::<>PopupPanel<><>0<>1<><>::
+updating.tscn::PackedScene::4844468035779095226::1797729145::0::1::::<><><>0<>0<><>::uid://bi5h1mi6a0inw::::res://addons/godotsteam/editor/updater.tres<>uid://c6hmq7cphoksk::::res://addons/godotsteam/editor/updating.gd
+::res://addons/godotsteam-4.24-gdextension-plugin-4.4-3/addons/godotsteam/linux32/::1797729196
+::res://addons/godotsteam-4.24-gdextension-plugin-4.4-3/addons/godotsteam/linux64/::1797729196
+::res://addons/godotsteam-4.24-gdextension-plugin-4.4-3/addons/godotsteam/linuxarm64/::1797729196
+::res://addons/godotsteam-4.24-gdextension-plugin-4.4-3/addons/godotsteam/osx/::1797729196
+::res://addons/godotsteam-4.24-gdextension-plugin-4.4-3/addons/godotsteam/win32/::1797729196
+::res://addons/godotsteam-4.24-gdextension-plugin-4.4-3/addons/godotsteam/win64/::1797729196
 ::res://Scenes/::1795989416
 ::res://Scenes/AI/::1761608769
 ::res://Scenes/AI/Personality/::1761608769
@@ -66,9 +86,9 @@ swordsman_run-Sheet.png::CompressedTexture2D/CompressedTexture2D::64161838996936
 swordsman_slide-Sheet.png::CompressedTexture2D/CompressedTexture2D::654403396088658781::1766341701::1766341641::1::::<><><>0<>0<>28e512d122d9638afd3e9637facc9a86<>res://.godot/imported/swordsman_slide-Sheet.png-381e9d505940c81cf8c5c9e1de163902.ctex::
 swordsman_stab-Sheet.png::CompressedTexture2D/CompressedTexture2D::1359261036491047311::1774735839::1766520485::1::::<><><>0<>0<>f2992dfd3367e08cabdeb24450084dda<>res://.godot/imported/swordsman_stab-Sheet.png-58a00e26c0c0682d2a7df61383fc25ed.ctex::
 swordsman_swing-Sheet.png::CompressedTexture2D/CompressedTexture2D::1794812781116358642::1751760520::1751760520::1::::<><><>0<>0<>feb8bf1451a1f2e3e6bdb7c04e3ddb84<>res://.godot/imported/swordsman_swing-Sheet.png-8f799332502708ee4ee2a8fd1b72a711.ctex::
-::res://Scenes/Guy/FrameRig/::1796588080
+::res://Scenes/Guy/FrameRig/::1797724162
 boxSheet.gd::GDScript::1686609132649889106::1795977242::0::1::::BoxSheet<>Node<><>0<>0<><>::
-frameRig.gd::GDScript::6574373844491754860::1796588080::0::1::::FrameRig<>Sprite2D<><>0<>1<><>::
+frameRig.gd::GDScript::6574373844491754860::1797724162::0::1::::FrameRig<>Sprite2D<><>0<>1<><>::
 frameRig.tscn::PackedScene::5462627606666464946::1795990248::0::1::::<><><>0<>0<><>::uid://tmo3ijcibewl::::res://Scenes/Guy/Archetypes/Swordsman/Sheets/swordsman_stab-Sheet.png<>uid://c0ww8hb384pwm::::res://Scenes/Guy/FrameRig/frameRig.gd<>uid://bb2v6ohbgegrp::::res://Scenes/Guy/FrameRig/hit_box.gd<>uid://bkt8a20ec31ev::::res://Scenes/Guy/FrameRig/hurt_box.gd
 frameSheet.gd::GDScript::5429423476355627739::1796586848::0::1::::FrameSheet<>Node<><>0<>1<><>::
 hit_box.gd::GDScript::2513678889344046025::1795977242::0::1::::HitBox<>Area2D<><>0<>0<><>::
@@ -95,8 +115,9 @@ fruit.png::CompressedTexture2D/CompressedTexture2D::6798687786618071064::1751760
 Fruit.tscn::PackedScene::8109336299488702415::1761515769::0::1::::<><><>0<>0<><>::uid://re6m6qocgyyu::::res://Scenes/Items/Fruit/fruit.gd<>uid://c34lnodgsblca::::res://Scenes/Items/Fruit/fruit.png
 ::res://Scenes/Items/SirWillington/::1751760520
 Willington.png::CompressedTexture2D/CompressedTexture2D::4692388108180619209::1751760520::1751760520::1::::<><><>0<>0<>e4a79495e37d27f969a9159daca851a4<>res://.godot/imported/Willington.png-6a858186436ac047e630a6b99763e226.ctex::
-::res://Scenes/Lobby/::1795992312
-Lobby.gd::GDScript::7060051000191502122::1795992312::0::1::::<>Node<><>0<>0<><>::
+::res://Scenes/Lobby/::1797732210
+EnetTransport.gd::GDScript::7441538393947408461::1797727704::0::1::::<>Node<><>0<>0<><>::
+Lobby.gd::GDScript::7060051000191502122::1797732210::0::1::::<>Node<><>0<>0<><>::
 ::res://Scenes/Map/::1796585023
 Duel.gd::GDScript::583280970887651513::1795977242::0::1::::Duel<>Map<><>0<>0<><>::
 Duel.tscn::PackedScene::6213028192270742947::1795990836::0::1::::<><><>0<>0<><>::uid://ikss1soyyns8::::res://Scenes/Map/Duel.gd
@@ -214,7 +235,7 @@ s_c_.png::CompressedTexture2D::4439707038572295510::1797722199::1797722299::1:::
 s_d_.png::CompressedTexture2D::7182647592463667828::1797722197::1797722299::1::::<><><>0<>0<>2944a25cc60d213165d82c593ca00ffb<>res://.godot/imported/s_d_.png-414a5185ad694342dc760510e4bd7856.ctex::
 s_s_.png::CompressedTexture2D::3409855107808362172::1797722195::1797722299::1::::<><><>0<>0<>10053e83218ee79283017bf47c24c31a<>res://.godot/imported/s_s_.png-5d2863b0a4f0030ffbc2e25badebd33f.ctex::
 s___.png::CompressedTexture2D::8913338053550567625::1797722200::1797722299::1::::<><><>0<>0<>689ba584e299a9d89d42658d64127c29<>res://.godot/imported/s___.png-32d93ef5f45f0a7fc082caec5e185269.ctex::
-::res://Scenes/Map/Tile/foreground/::1797723634
+::res://Scenes/Map/Tile/foreground/::1797723636
 ___d.png::CompressedTexture2D::7813409003024406051::1796582212::1796582418::1::::<><><>0<>0<>36ca46139c375469d62aeb129dc9f10c<>res://.godot/imported/___d.png-5c1c7573a238d55fc9be5ee95ec64ea0.ctex::
 __d_.png::CompressedTexture2D::578989890557259344::1796582217::1796582418::1::::<><><>0<>0<>2a5943aac922b469cc734f043f51c0de<>res://.godot/imported/__d_.png-bb25e3438ef59823c2a03665c8c51103.ctex::
 __ss.png::CompressedTexture2D::4596859810875391159::1795814713::1795814713::1::::<><><>0<>0<>1ed609ad53a564996ff27c652cd75345<>res://.godot/imported/__ss.png-f71093e4c7a1c040a759fe9370dc33c9.ctex::

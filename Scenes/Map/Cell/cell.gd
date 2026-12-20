@@ -36,7 +36,7 @@ var is_flipped = false
 
 var color : ColorRect
 
-func collapse():
+func render():
 	color = ColorRect.new()
 	color.size = SIZE
 	color.visibility_layer = -100

@@ -14,14 +14,14 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Ninja Boss Fight"
+config/name="One Cut"
 run/main_scene="uid://ctx8sh1x6ntxw"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://_archive/icon.svg"
 
 [autoload]
 
-NinjaBossFight="*uid://b143xsdphes5r"
+OneCut="*uid://b143xsdphes5r"
 PlayerInterface="*uid://b45v2xnp3sfqs"
 Lobby="*uid://c7t7aj2thcvje"
 

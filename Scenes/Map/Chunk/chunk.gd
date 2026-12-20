@@ -138,9 +138,10 @@ func collapse_cell(coordinates : Vector2i, chosen : Cell, inhibit_entropy := fal
 	grid_cells[coordinates] = chosen
 	grid_candidates[coordinates] = [chosen]
 
-	var tile : Node = chosen.collapse()
-	add_child(tile)
-	tile.position = coordinates * Cell.SIZE
+	#var tile : Node = chosen.render()
+	#if tile != null:
+		#add_child(tile)
+		#tile.position = coordinates * Cell.SIZE
 	
 	if grid_cells.size() == grid_candidates.size():
 		collapsed_cell.emit()

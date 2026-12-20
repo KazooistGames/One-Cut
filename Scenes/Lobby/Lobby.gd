@@ -18,8 +18,14 @@ var network_transport : Transport = Transport.enet
 
 @onready var guy_prefab := preload("res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn")
 
-func _ready():
-	multiplayer.connected_to_server
+
+func add_player_to_match():
+	#TODO: take a peer_id and set the name + owner for netcode
+	var new_guy := spawn_player()
+
+func remove_player_from_match():
+	#TODO: remove harness and tear down peer connection
+	return
 
 func spawn_player(position : Vector2i = Vector2i(250, -50)) -> Guy:
 	var new_guy : Guy = guy_prefab.instantiate()
@@ -32,11 +38,7 @@ func spawn_player(position : Vector2i = Vector2i(250, -50)) -> Guy:
 	
 	PlayerInterface.camera.target_guy = new_guy
 	new_guy.position = position
-	
-	#TODO: DELETE THE DUMMY
-	var dummy : Guy = guy_prefab.instantiate()
-	add_child(dummy)
-	dummy.position = position
+
 	return new_guy
 	
 	
@@ -71,6 +73,7 @@ func _host_enet():
 	if error_code: 
 		return error_code
 	multiplayer.multiplayer_peer = peer
+	multiplayer.peer_connected.connect(add_player_to_match)
 
 
 func _join_enet(ip_address):

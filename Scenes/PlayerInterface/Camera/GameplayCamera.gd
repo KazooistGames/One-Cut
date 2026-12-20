@@ -45,7 +45,7 @@ func _ready():
 	# Internal resolution the game renders at
 	window.content_scale_size = GAMEPLAY_RESOLUTION
 	
-	NinjaBossFight.changed_scene.connect(assert_render_resolution)
+	OneCut.changed_scene.connect(assert_render_resolution)
 
 
 func _process(delta : float) -> void:
@@ -129,8 +129,8 @@ func can_see_through_all_concealments(other_guy : CharacterBody2D) -> bool:
 	
 	
 func assert_render_resolution():
-	var active_scene = NinjaBossFight.active_scene
-	if active_scene.scene_file_path == NinjaBossFight.HOME:
+	var active_scene = OneCut.active_scene
+	if active_scene.scene_file_path == OneCut.HOME:
 		# fixed camera that renders exactly the entire hub
 		var true_map_size = active_scene.root_chunk.actual_size * Cell.SIZE
 		get_window().content_scale_size = true_map_size

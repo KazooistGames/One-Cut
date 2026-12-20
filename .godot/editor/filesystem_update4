@@ -1,5 +1,12 @@
 res://Title.tscn
-res://Scenes/Guy/Guy.gd
-res://Scenes/Guy/FrameRig/frameRig.gd
 res://Scenes/Lobby/Lobby.gd
-res://Scenes/Lobby/Lobby.tscn
+res://Scenes/Guy/Guy.gd
+res://Scenes/Map/Home.tscn
+res://Scenes/Map/Tile/tile.gd
+res://Scenes/PlayerInterface/PlayerInterface.gd
+res://Scenes/PlayerInterface/Menu/Menu.gd
+res://Scenes/PlayerInterface/Camera/GameplayCamera.gd
+res://addons/godotsteam/editor/updater.tres
+res://Scenes/Map/Chunk/chunk.tscn
+res://Scenes/Map/Cell/cell.gd
+res://Scenes/Map/Chunk/chunk.gd
