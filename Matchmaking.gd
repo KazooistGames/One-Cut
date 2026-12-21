@@ -3,15 +3,26 @@ extends Node
 responsible for the multiplayer_peer lifecycle and connecting it to game business logic
 '''
 
+signal player_joined(player_id)
+signal player_left(player_id)
+
 var player_guys : Dictionary[int, Guy] = {}
 var player_harnesses : Dictionary[int, GameplayHarness] = {}
 
 @onready var guy_prefab := preload("res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn")
 
 
+func _ready():
+	multiplayer.peer_connected.connect(_on_multiplayer_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_multiplayer_peer_disconnected)
+	
 func start_private_game():
-	network_enet.host()
-	OneCut.load_scene("res://Scenes/Map/Duel.tscn")
+	var error := network_enet.host_p2p()
+	if not error:
+		OneCut.load_scene("res://Scenes/Map/Duel.tscn")
+		await OneCut.loaded
+		spawn_player(1)
+	
 	
 func join_private_game():
 	var host_ip = '127.0.0.1'
@@ -27,15 +38,26 @@ func find_public_game():
 	var candidate_lobby_ids = []
 	for lobby_id in lobbies:
 		var players = Steam.getNumLobbyMembers(lobby_id)
-		if players < OneCut.MAX_PLAYERS:
+		var lobby_status = Steam.getLobbyData(lobby_id, 'status')
+		if lobby_status == 'open':
 			candidate_lobby_ids.append(lobby_id)
-
+	var game_data : Dictionary[String, String] = {}
 	if candidate_lobby_ids.is_empty():
-		network_steam.host_p2p()
+
+		var error := await network_steam.host_p2p(game_data)
+		if error == OK:
+			OneCut.load_scene("res://Scenes/Map/Duel.tscn")
+			await OneCut.loaded
+			spawn_player(1)
 	else:
-		network_steam.join_p2p(candidate_lobby_ids.pick_random())
-		
+		network_steam.join_p2p(candidate_lobby_ids.pick_random())		
 	return
+
+
+func leave_game():
+	network_enet.teardown_p2p()
+	network_steam.teardown_p2p()
+
 
 func spawn_player(peer_id : int):
 	var position : Vector2i = Vector2i(250, -50)
@@ -56,6 +78,7 @@ func spawn_player(peer_id : int):
 	
 	return new_guy
 	
+	
 func remove_player(peer_id : int):
 	assert(peer_id != multiplayer.multiplayer_peer.get_unique_id())
 	player_guys[peer_id].queue_free()
@@ -70,3 +93,12 @@ func remove_all_players():
 		remove_player(peer)
 	player_guys.clear()
 	player_harnesses.clear()
+
+
+func _on_multiplayer_peer_connected(peer_id):
+	spawn_player(peer_id)
+	player_joined.emit(peer_id)
+	
+func _on_multiplayer_peer_disconnected(peer_id):
+	remove_player(peer_id)
+	player_left.emit(peer_id)

@@ -18,6 +18,7 @@ func host_p2p() -> Error:
 	var peer := ENetMultiplayerPeer.new()
 	var error_code := peer.create_server(PORT, OneCut.MAX_PLAYERS)
 	if error_code: 
+		push_warning("Failed to create enet HOST (%s)" % error_code)
 		return error_code
 	multiplayer.multiplayer_peer = peer
 	return OK
@@ -28,6 +29,7 @@ func join_p2p(ip_address) -> Error:
 	var peer := ENetMultiplayerPeer.new()
 	var error_code = peer.create_client(ip_address, PORT)
 	if error_code: 
+		push_warning("Failed to create enet CLIENT (%s)" % error_code)
 		return error_code
 	else:
 		multiplayer.multiplayer_peer = peer
@@ -35,11 +37,7 @@ func join_p2p(ip_address) -> Error:
 	
 	
 func teardown_p2p() -> void:
-	if multiplayer.multiplayer_peer == null:
-		return
-	elif not multiplayer.multiplayer_peer is ENetMultiplayerPeer:
-		return
-		
-	multiplayer.multiplayer_peer.close()
-	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()		
+	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:	
+		multiplayer.multiplayer_peer.close()
+		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()		
 		
