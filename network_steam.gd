@@ -7,7 +7,6 @@ const PACKET_READ_LIMIT: int = 32
 var lobby_data
 var current_lobby_id: int = 0
 var lobby_members: Array = []
-var lobby_members_max: int = 8
 var lobby_vote_kick: bool = false
 var steam_id: int = 0
 var steam_username: String = ""
@@ -43,8 +42,6 @@ func _ready() -> void:
 	multiplayer.connection_failed.connect(teardown_p2p)
 	multiplayer.server_disconnected.connect(teardown_p2p)
 	Steam.join_requested.connect(_on_lobby_join_requested)
-	Steam.lobby_joined.connect(_on_lobby_joined)
-	Steam.lobby_match_list.connect(_on_lobby_match_list)
 	Steam.initRelayNetworkAccess()
 
 	var args: PackedStringArray = OS.get_cmdline_args()
@@ -61,51 +58,43 @@ func _process(delta) -> void:
 	if Steam.get_steam_init_result()['status'] == 0:
 		Steam.run_callbacks()
 			
-
-func _on_lobby_match_list(these_lobbies: Array) -> void:
-	# loop lobbies
-	# inspect metadata
-	# compile candidates
-	# join best one (if available)
-	return
-		
 				
 func create_lobby() -> void:
 	if current_lobby_id == 0:	# Make sure a lobby is not already set
-		Steam.createLobby(Steam.LOBBY_TYPE_PUBLIC, lobby_members_max)
+		Steam.createLobby(Steam.LOBBY_TYPE_PUBLIC, OneCut.MAX_PLAYERS)
 		var results = await Steam.lobby_created
 		if results[0] == 1:
 			current_lobby_id = results[1]
 			print("Created a lobby: %s" % current_lobby_id)
 			Steam.setLobbyJoinable(current_lobby_id, true)
 			Steam.setLobbyData(current_lobby_id, "name", username)
-			Steam.setLobbyData(current_lobby_id, "mode", "KazooistGames test")
+			Steam.setLobbyData(current_lobby_id, "mode", "duel")
+			Steam.setLobbyData(current_lobby_id, "status", "open")
 
+
+func list_lobbies() -> void:
+	if Steam.get_steam_init_result()['status'] != 0:
+		return
+	Steam.requestLobbyList()
+	var results = await Steam.lobby_match_list
 		
+			
 func join_lobby(remote_lobby_id: int) -> void:
 	print("Attempting to join lobby %s" % remote_lobby_id)
 	lobby_members.clear()	# Clear any previous lobby members lists
 	Steam.joinLobby(remote_lobby_id)	# Make the lobby join request to Steam
 	print(Steam.getLobbyData(remote_lobby_id, 'name'))
-	
-	
-func _on_lobby_joined(remote_lobby_id: int, _permissions: int, _locked: bool, response: int) -> void:
-	if response == Steam.CHAT_ROOM_ENTER_RESPONSE_SUCCESS:
-		current_lobby_id = remote_lobby_id
+	var results = await Steam.lobby_joined
+	if results[3] == Steam.CHAT_ROOM_ENTER_RESPONSE_SUCCESS:
+		current_lobby_id = results[0]
 		get_lobby_members()
 		var host_id = Steam.getLobbyOwner(int(current_lobby_id))
 		if host_id != user_id: #lobby joined gets called if you create the lobby, avoid crashing!
 			join_p2p(host_id)	
 	else:
-		print("Failed to join this chat room: %s" % response)
+		print("Failed to join this chat room: %s" % results[3])
 	
-	
-func _on_lobby_join_requested(this_lobby_id: int, friend_id: int) -> void:
-	var owner_name: String = Steam.getFriendPersonaName(friend_id)
-	print("Joining %s's lobby..." % owner_name)
-	join_lobby(this_lobby_id)
-	
-	
+
 func leave_lobby() -> void:
 	if current_lobby_id == 0:
 		return	
@@ -128,7 +117,7 @@ func get_lobby_members() -> void:
 
 func host_p2p() -> Error:
 	teardown_p2p()
-	create_lobby()
+	await create_lobby()
 	var peer := SteamMultiplayerPeer.new()
 	peer.server_relay = true
 	var error_code := peer.create_host(0)
@@ -157,3 +146,10 @@ func teardown_p2p() -> void:
 	if multiplayer.multiplayer_peer is SteamMultiplayerPeer:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = null
+
+
+func _on_lobby_join_requested(this_lobby_id: int, friend_id: int) -> void:
+	var owner_name: String = Steam.getFriendPersonaName(friend_id)
+	print("Joining %s's lobby..." % owner_name)
+	join_lobby(this_lobby_id)
+	

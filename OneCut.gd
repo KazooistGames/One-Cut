@@ -5,6 +5,7 @@ const TITLE_PATH = "res://TITLE.tscn"
 const HOME_PATH = "res://Scenes/Map/HOME.tscn"
 const GAMEPLAY_RESOLUTION := Vector2i(480, 270)
 
+const MAX_PLAYERS = 2
 
 signal loading()
 signal loaded()
@@ -26,18 +27,9 @@ func _ready():
 	target_scene = active_scene
 	get_window().content_scale_size = GAMEPLAY_RESOLUTION
 
-func start_private_game():
-	enet_network.host()
-	load_scene("res://Scenes/Map/Duel.tscn")
-	
-func join_private_game():
-	var host_ip = '127.0.0.1'
-	enet_network.join(host_ip)
-	
-	
-func find_public_game():
-	
-	
+
+	network_steam.find_game()
+
 	
 func load_scene(scene_path : String) -> void:
 	assert(scene_path != '')

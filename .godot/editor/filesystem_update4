@@ -23,3 +23,5 @@ res://Network.gd
 res://session.gd
 res://enet.gd
 res://steam.gd
+res://network_steam.gd
+res://network_enet.gd

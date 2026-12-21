@@ -8,6 +8,35 @@ var player_harnesses : Dictionary[int, GameplayHarness] = {}
 
 @onready var guy_prefab := preload("res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn")
 
+
+func start_private_game():
+	network_enet.host()
+	OneCut.load_scene("res://Scenes/Map/Duel.tscn")
+	
+func join_private_game():
+	var host_ip = '127.0.0.1'
+	network_enet.join(host_ip)
+	
+	
+func find_public_game():
+	'''
+	Finds the best valid lobby to join or creates one
+	'''
+	network_steam.list_lobbies()
+	var lobbies = await Steam.lobby_match_list
+	var candidate_lobby_ids = []
+	for lobby_id in lobbies:
+		var players = Steam.getNumLobbyMembers(lobby_id)
+		if players < OneCut.MAX_PLAYERS:
+			candidate_lobby_ids.append(lobby_id)
+
+	if candidate_lobby_ids.is_empty():
+		network_steam.host_p2p()
+	else:
+		network_steam.join_p2p(candidate_lobby_ids.pick_random())
+		
+	return
+
 func spawn_player(peer_id : int):
 	var position : Vector2i = Vector2i(250, -50)
 	var new_guy : Guy = guy_prefab.instantiate()

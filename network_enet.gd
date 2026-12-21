@@ -6,7 +6,6 @@ provides ergonomic ethernet networking API and a little bit of lifecycle managem
 '''
 
 const PORT : int = 9999
-const MAX_CONNECTIONS : int = 2
 
 
 func _ready() -> void:
@@ -17,7 +16,7 @@ func _ready() -> void:
 func host_p2p() -> Error:
 	teardown_p2p()
 	var peer := ENetMultiplayerPeer.new()
-	var error_code := peer.create_server(PORT, MAX_CONNECTIONS)
+	var error_code := peer.create_server(PORT, OneCut.MAX_PLAYERS)
 	if error_code: 
 		return error_code
 	multiplayer.multiplayer_peer = peer
