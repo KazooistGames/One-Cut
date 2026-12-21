@@ -17,3 +17,9 @@ res://Scenes/Map/map.gd
 res://Scenes/Map/Home.gd
 res://TITLE.tscn
 res://Scenes/Guy/FrameRig/frameRig.gd
+res://Lobby.gd
+res://Matchmaking.gd
+res://Network.gd
+res://session.gd
+res://enet.gd
+res://steam.gd

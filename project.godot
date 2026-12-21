@@ -23,7 +23,8 @@ config/icon="res://_archive/icon.svg"
 
 OneCut="*uid://b143xsdphes5r"
 PlayerInterface="*uid://b45v2xnp3sfqs"
-Lobby="*uid://c7t7aj2thcvje"
+network_enet="*uid://c7t7aj2thcvje"
+network_steam="*uid://cen7i2u4g5471"
 
 [display]
 

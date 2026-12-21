@@ -1,8 +1,13 @@
 extends Node
 
+
 const TITLE_PATH = "res://TITLE.tscn"
 const HOME_PATH = "res://Scenes/Map/HOME.tscn"
 const GAMEPLAY_RESOLUTION := Vector2i(480, 270)
+
+
+signal loading()
+signal loaded()
 
 # collision layers:
 enum LAYER{
@@ -11,18 +16,27 @@ enum LAYER{
 	OBSTACLES = 1 << 4
 }
 
-
 var active_scene : Node
 var target_scene : Node
 var true_map_size : Vector2i
 
-signal loading()
-signal loaded_map()
 
 func _ready():
 	active_scene = get_tree().current_scene
 	target_scene = active_scene
 	get_window().content_scale_size = GAMEPLAY_RESOLUTION
+
+func start_private_game():
+	enet_network.host()
+	load_scene("res://Scenes/Map/Duel.tscn")
+	
+func join_private_game():
+	var host_ip = '127.0.0.1'
+	enet_network.join(host_ip)
+	
+	
+func find_public_game():
+	
 	
 	
 func load_scene(scene_path : String) -> void:
@@ -45,7 +59,7 @@ func load_scene(scene_path : String) -> void:
 		await target_scene.built
 		
 	active_scene = target_scene
-	loaded_map.emit()
+	loaded.emit()
 	PlayerInterface.fade_in()
 
 

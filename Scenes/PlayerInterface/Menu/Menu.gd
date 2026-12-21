@@ -21,4 +21,4 @@ func _on_quit_pressed() -> void:
 
 
 func _on_duel_pressed() -> void:
-	OneCut.load_scene("res://Scenes/Map/Duel.tscn")
+	OneCut.duel()

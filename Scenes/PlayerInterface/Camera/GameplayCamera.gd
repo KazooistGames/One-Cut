@@ -43,7 +43,7 @@ func _ready():
 	window.size = WINDOW_RESOLUTION	# Actual window size on screen
 	window.content_scale_size = GAMEPLAY_RESOLUTION	# Internal resolution the game renders at
 	
-	OneCut.loaded_map.connect(assert_render_resolution)
+	OneCut.loaded.connect(assert_render_resolution)
 
 
 func _process(delta : float) -> void:
