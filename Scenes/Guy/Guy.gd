@@ -105,7 +105,7 @@ func _ready() -> void:
 	frame_rig.play()
 	stance = Stance.ready
 	
-	
+
 func _physics_process(delta : float) -> void:	
 	_poise(delta)
 	_movement(delta)		

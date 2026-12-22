@@ -16,18 +16,7 @@ extends Sprite2D
 @export var editor_frame := -1
 
 
-@export var sheet : FrameSheet :
-	get:
-		return sheet
-	set(value):
-		sheet = value	
-		if sheet != null:
-			frame_timer = 0
-			#equalize_box_colliders(sheet.hurt_frames, hurtbox)
-			#equalize_box_colliders(sheet.hit_frames, hitbox)
-			#equalize_box_colliders(sheet.physics_frames, get_parent())
-			play()		
-
+@export var sheet : FrameSheet
 signal started()
 signal looped()
 signal finished()
@@ -38,6 +27,7 @@ signal finished()
 
 func _enter_tree() -> void:
 	sheet = $ready #guarantees it isnt null on load..
+	process_physics_priority = 1
 
 func _physics_process(delta: float) -> void:
 	if sheet == null:
@@ -88,8 +78,9 @@ func _simulate_current_frame(container : Node2D, box_sheets : Array[BoxSheet]):
 	var active_frame_index = current_frame_index - sheet.first_i
 	assert(container != null)
 	var colliders = container.get_children().filter(func(x : Node): return x is CollisionShape2D and not x.is_queued_for_deletion())
-	if colliders.size() != box_sheets.size():
-		equalize_box_colliders(box_sheets, container)
+	#if colliders.size() != box_sheets.size():
+		#equalize_box_colliders(box_sheets, container)
+		#return
 	assert(colliders.size() == box_sheets.size())
 	for index in range(min(colliders.size(), box_sheets.size())): # just a little robustness to prevent us from ever getting and index issue
 		var box_sheet : BoxSheet = box_sheets[index]
@@ -120,6 +111,11 @@ func set_state(state_name : String):
 			pass
 		elif child.name == state_name:
 			sheet = child
+			frame_timer = 0
+			equalize_box_colliders(sheet.hurt_frames, hurtbox)
+			equalize_box_colliders(sheet.hit_frames, hitbox)
+			equalize_box_colliders(sheet.physics_frames, get_parent())
+			play()		
 			break
 	
 	
