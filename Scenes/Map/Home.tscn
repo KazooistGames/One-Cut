@@ -1,6 +1,9 @@
 [gd_scene format=3 uid="uid://cgbmicstbteog"]
 
 [ext_resource type="Script" uid="uid://bi6rf4pm4os1k" path="res://Scenes/Map/Home.gd" id="1_3wroe"]
+[ext_resource type="PackedScene" uid="uid://db5fff6v2i5p7" path="res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn" id="2_olvjp"]
 
 [node name="Home" type="Node2D" unique_id=1042914758]
 script = ExtResource("1_3wroe")
+
+[node name="Swordsman" parent="." unique_id=1920363709 instance=ExtResource("2_olvjp")]

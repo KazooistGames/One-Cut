@@ -227,6 +227,7 @@ func _process_state(delta : float) -> void:
 	'''
 	non-movement state-specific code.
 	'''
+
 	facing_locked = true
 	if facing_direction > 0:
 		frame_rig.flip_h = true

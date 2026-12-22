@@ -16,6 +16,7 @@ func _ready():
 	multiplayer.peer_connected.connect(_on_multiplayer_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_multiplayer_peer_disconnected)
 	
+	
 func start_private_game():
 	var error := network_enet.host_p2p()
 	if not error:
@@ -26,6 +27,7 @@ func start_private_game():
 	
 func join_private_game():
 	var host_ip = '127.0.0.1'
+	#TODO: launch UI interaction to get IP address
 	network_enet.join(host_ip)
 	
 	

@@ -25,3 +25,5 @@ res://enet.gd
 res://steam.gd
 res://network_steam.gd
 res://network_enet.gd
+res://Scenes/Matchmaking/Matchmaking.tscn
+res://Scenes/Matchmaking/Matchmaking.gd

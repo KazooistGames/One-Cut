@@ -27,9 +27,6 @@ func _ready():
 	target_scene = active_scene
 	get_window().content_scale_size = GAMEPLAY_RESOLUTION
 
-
-	network_steam.find_game()
-
 	
 func load_scene(scene_path : String) -> void:
 	assert(scene_path != '')

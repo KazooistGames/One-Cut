@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bvvexbnvapgy4"]
+
+[ext_resource type="Script" uid="uid://e4buq2fihr08" path="res://Scenes/Matchmaking/Matchmaking.gd" id="1_cd3so"]
+
+[node name="Matchmaking" type="Node" unique_id=1644415479]
+script = ExtResource("1_cd3so")
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=2012385944]
+spawn_path = NodePath("..")

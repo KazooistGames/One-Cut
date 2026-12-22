@@ -20,5 +20,9 @@ func _on_quit_pressed() -> void:
 	OneCut.quit()
 
 
-func _on_duel_pressed() -> void:
-	OneCut.start_private_game()
+func _on_host_pressed() -> void:
+	Matchmaking.start_private_game()
+
+
+func _on_join_pressed() -> void:
+	Matchmaking.join_private_game()
