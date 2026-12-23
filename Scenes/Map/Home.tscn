@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bi6rf4pm4os1k" path="res://Scenes/Map/Home.gd" id="1_3wroe"]
 [ext_resource type="PackedScene" uid="uid://db5fff6v2i5p7" path="res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn" id="2_olvjp"]
-[ext_resource type="Script" uid="uid://l6lldhv4ekqd" path="res://Scenes/Matchmaking/PlayerHarness.gd" id="3_g8eou"]
+[ext_resource type="Script" uid="uid://l6lldhv4ekqd" path="res://Scenes/PlayerHarness/PlayerHarness.gd" id="3_g8eou"]
 
 [node name="Home" type="Node2D" unique_id=1042914758]
 script = ExtResource("1_3wroe")

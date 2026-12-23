@@ -1,5 +1,6 @@
+MultiplayerSynchronizer
+Node
 MarginContainer
-GameplayHarness
 Guy
 MultiplayerSpawner
 ColorRect
@@ -8,7 +9,6 @@ StaticBody2D
 Node2D
 Control
 Chunk
-Node
 Area2D
 CanvasLayer
 Sprite2D

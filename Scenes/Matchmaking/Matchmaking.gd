@@ -3,14 +3,18 @@ extends Node
 responsible for the multiplayer_peer lifecycle and connecting it to game business logic
 '''
 
+#TODO: on peer connected, only create harness. Use spawner reference to create a callback
+
 signal player_joined(player_id)
 signal player_left(player_id)
 
 var player_guys : Dictionary[int, Guy] = {}
-var player_harnesses : Dictionary[int, GameplayHarness] = {}
+var player_harnesses : Dictionary[int, PlayerHarness] = {}
 
 @onready var guy_prefab := preload("res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn")
+@onready var harness_prefab := preload("res://Scenes/PlayerHarness/PlayerHarness.tscn")
 
+@onready var spawner : MultiplayerSpawner = $MultiplayerSpawner
 
 func _ready():
 	multiplayer.peer_connected.connect(_on_multiplayer_peer_connected)
@@ -68,7 +72,7 @@ func spawn_player(peer_id : int):
 	add_child(new_guy)
 	
 	#TODO handoff ownership	
-	var new_harness : GameplayHarness = GameplayHarness.new()
+	var new_harness : PlayerHarness = harness_prefab.instantiate()
 	new_guy.add_child(new_harness)
 	new_guy.position = position
 	

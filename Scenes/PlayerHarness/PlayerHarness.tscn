@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://cvh32l7uvvh13"]
+
+[ext_resource type="Script" uid="uid://l6lldhv4ekqd" path="res://Scenes/PlayerHarness/PlayerHarness.gd" id="1_wagjm"]
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_g3q4q"]
+
+[node name="PlayerHarness" type="Node" unique_id=858532677]
+script = ExtResource("1_wagjm")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=302090327]
+replication_config = SubResource("SceneReplicationConfig_g3q4q")

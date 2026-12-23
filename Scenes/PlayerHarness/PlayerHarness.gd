@@ -1,5 +1,14 @@
 class_name PlayerHarness extends Node
 
+'''
+Holds player action business logic routing.
+Abstracts state from the way it is generated.
+Asserts peer-to-peer input authority decisions.
+'''
+#TODO: add synchronizer awareness
+#TODO: extend multiplayer authority to guy
+
+
 enum Action {
 	left  = 1 << 0,
 	right = 1 << 1,
@@ -21,12 +30,11 @@ var just_released_mask: int = 0
 
 var guy: Guy = null
 
-func _ready() -> void:
-	guy = get_parent() as Guy
-	assert(guy != null)
+@onready var synchronizer : MultiplayerSynchronizer = $MultiplayerSynchronizer
 
 func _physics_process(_delta: float) -> void:
-	_apply_guy_inputs()
+	if guy:
+		_apply_guy_inputs()
 
 func _apply_guy_inputs() -> void:
 	# Detect edges across all buttons at once

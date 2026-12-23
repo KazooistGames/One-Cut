@@ -5,7 +5,6 @@ Connects the local player's harness to their actual physical inputs.
 Responsible for handling physical inputs and physical outputs.
 '''
 
-#TODO: transfer playerharness input logic here, get local harness reference
 
 const clear_color : Color = Color(Color.BLACK, 0.0)
 
@@ -29,7 +28,6 @@ var local_harness : PlayerHarness
 signal faded_in 
 signal faded_out
 
-
 func _ready():
 	fade_in(3)
 
@@ -43,9 +41,10 @@ func _input(event: InputEvent) -> void:
 		toggle_menu()
 		return
 
-	if not local_harness or not local_harness.is_multiplayer_authority():
+	if not local_harness:
 		return
-
+	assert(local_harness.is_multiplayer_authority())
+	
 	if menu.visible:
 		local_harness.held_mask = 0
 		return

@@ -72,6 +72,8 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
+[node name="Node" type="Node" parent="." unique_id=1403477519]
+
 [connection signal="pressed" from="Menu/Buttons/host" to="Menu" method="_on_host_pressed"]
 [connection signal="pressed" from="Menu/Buttons/join" to="Menu" method="_on_join_pressed"]
 [connection signal="pressed" from="Menu/Buttons/quit" to="Menu" method="_on_quit_pressed"]
