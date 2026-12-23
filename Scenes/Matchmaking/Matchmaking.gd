@@ -3,11 +3,6 @@ extends Node
 responsible for the multiplayer_peer lifecycle and connecting it to game business logic
 '''
 
-#TODO: 	on peer connected, only create harness. 
-#		Use spawner reference to create a callback
-#		Guy becomes commodity, harness is the anchor that persists
-
-
 signal player_joined(player_id)
 signal player_left(player_id)
 

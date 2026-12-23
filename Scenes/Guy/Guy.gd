@@ -3,7 +3,6 @@ class_name Guy extends CharacterBody2D
 
 const MASK = OneCut.LAYER.TERRAIN + OneCut.LAYER.OBSTACLES + OneCut.LAYER.GUY
 const DUCK_MASK = OneCut.LAYER.TERRAIN
-
 const DUCK_DURATION := 0.1
 const COYOTE_PERIOD := 0.1
 const BASE_ACCEL := 300
@@ -20,6 +19,12 @@ const JUMP_MIN_CHARGE := 0.1
 const JUMP_MAX_CHARGE := 0.5
 const DUCK_BOOST := 1.0
 const BASE_DOUBLE_JUMP_CHARGES := 1
+
+
+signal died
+signal jumped
+signal fell
+
 
 enum Posture{
 	weak = -1,
@@ -45,13 +50,11 @@ enum Stance{
 @export var left_right := 0
 @export var Concealments : Array[Area2D] = []
 
-@onready var frame_rig : FrameRig = $frameRig
-@onready var interact_box : Area2D = $interactBox
 
 #var aerial := false
 
 var real_speed := 60.0
-@export var effective_accel := 0.0
+var effective_accel := 0.0
 var facing_direction := 1
 var facing_locked := false
 var charge_timer := 0.0
@@ -80,7 +83,7 @@ var jump_latch := false :
 			
 		jump_latch = value
 		
-#TODO: replace existing duck input processing with the same method as jump. 
+#TODO: This var is unused. begin using it the way jump_latch is used
 var duck_latch := false
 
 var effective_poise : float :
@@ -95,9 +98,9 @@ var effective_poise : float :
 		return NAN	
 
 
-signal died
-signal jumped
-signal fell
+@onready var frame_rig : FrameRig = $frameRig
+@onready var interact_box : Area2D = $interactBox
+@onready var synchronizer : MultiplayerSynchronizer = $MultiplayerSynchronizer
 
 func _ready() -> void:
 	frame_rig.finished.connect(_handle_animation_finished)
