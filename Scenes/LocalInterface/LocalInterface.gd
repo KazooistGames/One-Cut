@@ -5,6 +5,7 @@ Connects the local player's harness to their actual physical inputs.
 Responsible for handling physical inputs and physical outputs.
 '''
 
+#TODO: use local_harness to hookup camera to guy
 
 const clear_color : Color = Color(Color.BLACK, 0.0)
 
