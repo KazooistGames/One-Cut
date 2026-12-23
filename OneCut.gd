@@ -1,5 +1,11 @@
 extends Node
 
+'''
+Core module. Primary game session lifecycle lives here.
+'''
+
+#TODO: map/scene management based on matchmaking lifecycle signals
+
 
 const TITLE_PATH = "res://TITLE.tscn"
 const HOME_PATH = "res://Scenes/Map/HOME.tscn"

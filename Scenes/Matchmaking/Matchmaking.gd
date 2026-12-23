@@ -1,6 +1,6 @@
 extends Node
 '''
-responsible for the multiplayer_peer lifecycle and connecting it to game business logic
+Maintains player hanresses and manages underlying method of connecting players.
 '''
 
 signal player_joined(player_id)
