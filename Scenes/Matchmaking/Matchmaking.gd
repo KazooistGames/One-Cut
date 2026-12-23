@@ -7,8 +7,14 @@ responsible for the multiplayer_peer lifecycle and connecting it to game busines
 #		Use spawner reference to create a callback
 #		Guy becomes commodity, harness is the anchor that persists
 
+
 signal player_joined(player_id)
 signal player_left(player_id)
+
+#TODO: move map creation out to a subscriber of these signals
+signal created_game(game_data)
+signal joined_game(game_data)
+signal left_game(game_data)
 
 var player_harnesses : Dictionary[int, PlayerHarness] = {}
 
@@ -25,9 +31,7 @@ func _ready():
 func start_private_game():
 	var error := network_enet.host_p2p()
 	if not error:
-		OneCut.load_scene("res://Scenes/Map/Duel.tscn")
-		await OneCut.loaded
-		spawn_player(1)
+		initialize_player(1)
 	
 	
 func join_private_game():
@@ -53,9 +57,7 @@ func find_public_game():
 
 		var error := await network_steam.host_p2p(game_data)
 		if error == OK:
-			OneCut.load_scene("res://Scenes/Map/Duel.tscn")
-			await OneCut.loaded
-			spawn_player(1)
+			initialize_player(1)
 	else:
 		network_steam.join_p2p(candidate_lobby_ids.pick_random())		
 	return
@@ -66,11 +68,10 @@ func leave_game():
 	network_steam.teardown_p2p()
 
 
-func spawn_player(peer_id : int):
+func initialize_player(peer_id : int):
 
-	
-	#TODO handoff ownership	
 	var new_harness : PlayerHarness = harness_prefab.instantiate()
+	new_harness.set_multiplayer_authority(peer_id)
 	player_harnesses[peer_id] = new_harness
 	add_child(new_harness)
 	return new_harness
@@ -91,7 +92,7 @@ func remove_all_players():
 
 
 func _on_multiplayer_peer_connected(peer_id):
-	spawn_player(peer_id)
+	initialize_player(peer_id)
 	player_joined.emit(peer_id)
 	
 func _on_multiplayer_peer_disconnected(peer_id):
