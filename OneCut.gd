@@ -3,15 +3,15 @@ extends Node
 '''
 Core module. Primary game session lifecycle lives here.
 '''
-
+ 
 #TODO: map/scene management based on matchmaking lifecycle signals
 
+const HOME_PATH := "res://Scenes/Map/HOME.tscn"
+const DUEL_PATH :=  "res://Scenes/Map/Duel.tscn"
 
-const TITLE_PATH = "res://TITLE.tscn"
-const HOME_PATH = "res://Scenes/Map/HOME.tscn"
 const GAMEPLAY_RESOLUTION := Vector2i(480, 270)
 
-const MAX_PLAYERS = 2
+const MAX_PLAYERS := 2
 
 signal loading()
 signal loaded()
@@ -32,6 +32,41 @@ func _ready():
 	active_scene = get_tree().current_scene
 	target_scene = active_scene
 	get_window().content_scale_size = GAMEPLAY_RESOLUTION
+	Matchmaking.created_game.connect(duel)
+	Matchmaking.joined_game.connect(duel)
+	Matchmaking.left_game.connect(go_home)
+
+
+func duel() -> void:
+	load_scene(DUEL_PATH)
+
+func go_home() -> void:
+	if not is_home():
+		load_scene(HOME_PATH)
+
+
+func quit() -> void:
+	if is_loading():
+		return
+	elif is_home():
+		get_tree().quit()
+	else:
+		load_scene(HOME_PATH)
+
+
+func at_title() -> bool:
+	return active_scene == null
+	
+func is_home() -> bool:
+	if active_scene == null: return false
+	return active_scene.scene_file_path == HOME_PATH
+
+func is_loading() -> bool:
+	return active_scene != target_scene
+
+func is_playing() -> bool:
+	if active_scene == null: return false
+	return not(at_title() or is_home() or is_loading())
 
 	
 func load_scene(scene_path : String) -> void:
@@ -57,32 +92,6 @@ func load_scene(scene_path : String) -> void:
 	loaded.emit()
 	LocalInterface.fade_in()
 
-
-func quit() -> void:
-	if is_loading():
-		return
-	elif active_scene == null:
-		get_tree().quit()
-	elif is_home():
-		load_scene(TITLE_PATH)
-	else:
-		load_scene(HOME_PATH)
-
-
-func at_title() -> bool:
-	if active_scene == null: return false
-	return active_scene.scene_file_path == TITLE_PATH
-	
-func is_home() -> bool:
-	if active_scene == null: return false
-	return false if active_scene == null else active_scene.scene_file_path == HOME_PATH
-
-func is_loading() -> bool:
-	return active_scene != target_scene
-
-func is_playing() -> bool:
-	if active_scene == null: return false
-	return not(at_title() or is_home() or is_loading())
 
 
 static func unit_parabola(x:float, period:float):
