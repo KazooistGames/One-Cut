@@ -84,6 +84,7 @@ func extrude_chunk(origin_chunk_coords : Vector2i, direction : Vector2i, cell_te
 func absorb_chunk(target : Chunk, victim : Chunk):
 	#var target_chunk_coord : Vector2i = all_chunks.find_key(target)
 	var vore_chunk_coord : Vector2i = all_chunks.find_key(victim)
+	@warning_ignore("integer_division")
 	var cell_coordinate_offset := Vector2i(victim.position - target.position) / Cell.SIZE
 	for coord in victim.grid_cells:
 		target.collapse_cell(coord + cell_coordinate_offset, victim.grid_cells[coord])

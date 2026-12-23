@@ -39,7 +39,7 @@ func find_public_game():
 	var lobbies = await Steam.lobby_match_list
 	var candidate_lobby_ids = []
 	for lobby_id in lobbies:
-		var players = Steam.getNumLobbyMembers(lobby_id)
+		#var players = Steam.getNumLobbyMembers(lobby_id)
 		var lobby_status = Steam.getLobbyData(lobby_id, 'status')
 		if lobby_status == 'open':
 			candidate_lobby_ids.append(lobby_id)
@@ -76,7 +76,7 @@ func spawn_player(peer_id : int):
 	player_guys[peer_id] = new_guy
 
 	if peer_id == multiplayer.multiplayer_peer.get_unique_id():
-		PlayerInterface.camera.target_guy = new_guy
+		LocalInterface.camera.target_guy = new_guy
 	
 	return new_guy
 	
@@ -90,7 +90,7 @@ func remove_player(peer_id : int):
 
 	
 func remove_all_players():
-	PlayerInterface.camera.target_guy = null
+	LocalInterface.camera.target_guy = null
 	for peer in player_guys.keys():
 		remove_player(peer)
 	player_guys.clear()

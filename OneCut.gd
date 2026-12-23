@@ -37,8 +37,8 @@ func load_scene(scene_path : String) -> void:
 	
 	target_scene = load(scene_path).instantiate()
 	
-	PlayerInterface.fade_out()
-	await PlayerInterface.faded_out	
+	LocalInterface.fade_out()
+	await LocalInterface.faded_out	
 	loading.emit()
 	active_scene.queue_free()
 
@@ -49,7 +49,7 @@ func load_scene(scene_path : String) -> void:
 		
 	active_scene = target_scene
 	loaded.emit()
-	PlayerInterface.fade_in()
+	LocalInterface.fade_in()
 
 
 func quit() -> void:

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cvoldq46v0xyn"]
 
-[ext_resource type="Script" uid="uid://ci6fh2bff5v1d" path="res://Scenes/PlayerInterface/Camera/GameplayCamera.gd" id="1_a3u6e"]
+[ext_resource type="Script" uid="uid://ci6fh2bff5v1d" path="res://Scenes/LocalInterface/Camera/GameplayCamera.gd" id="1_a3u6e"]
 
 [sub_resource type="Gradient" id="Gradient_8tn2x"]
 offsets = PackedFloat32Array(0.596774, 0.683871)

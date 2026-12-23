@@ -50,17 +50,17 @@ func _ready() -> void:
 
 
 	
-func _process(delta) -> void:
+func _process(_delta) -> void:
 	if Steam.get_steam_init_result()['status'] == 0:
 		Steam.run_callbacks()
 						
 
-func list_lobbies() -> void:
+func list_lobbies() -> Array:
 	if Steam.get_steam_init_result()['status'] != 0:
-		return
+		return []
 	Steam.requestLobbyList()
 	var results = await Steam.lobby_match_list
-		
+	return results
 		
 func update_lobby_members():
 	lobby_members.clear()
@@ -140,7 +140,7 @@ func _on_lobby_join_requested(this_lobby_id: int, friend_id: int) -> void:
 	join_p2p(this_lobby_id)
 	
 	
-func _on_lobby_chat_updated(lobby_id: int, changed_id: int, making_change_id: int, chat_state: int):
+func _on_lobby_chat_updated(lobby_id: int, _changed_id: int, _making_change_id: int, _chat_state: int):
 	if lobby_id == current_lobby_id:
 		update_lobby_members()
 		

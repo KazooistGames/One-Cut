@@ -6,7 +6,7 @@ const clear_color : Color = Color(Color.BLACK, 0.0)
 
 var tween : Tween
 
-@onready var menu : MainMenu = $Menu
+@onready var menu : MarginContainer = $Menu
 @onready var camera : GameplayCamera = $Camera
 @onready var curtains : ColorRect = $Curtains
 
@@ -51,4 +51,25 @@ func fade_out(period : float = 1.5):
 		faded_out.emit()
 		)
 		
+
+func toggle_menu(value = null):
+	if value == null:
+		menu.visible = not menu.visible
+	else:
+		assert(value is bool)
+		menu.visible = value
 		
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE if menu.visible else Input.MOUSE_MODE_CAPTURED)
+	return menu.visible
+
+
+func _on_quit_pressed() -> void:
+	OneCut.quit()
+
+
+func _on_host_pressed() -> void:
+	Matchmaking.start_private_game()
+
+
+func _on_join_pressed() -> void:
+	Matchmaking.join_private_game()		

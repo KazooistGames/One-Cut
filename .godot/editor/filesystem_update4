@@ -27,3 +27,9 @@ res://network_steam.gd
 res://network_enet.gd
 res://Scenes/Matchmaking/Matchmaking.tscn
 res://Scenes/Matchmaking/Matchmaking.gd
+res://Scenes/Matchmaking/network_steam.gd
+res://Scenes/PlayerInterface/LocalInterface.tscn
+res://Scenes/PlayerInterface/LocalInterface.gd
+res://Scenes/PlayerInterface/Camera/GameplayCamera.tscn
+res://Scenes/LocalInterface/LocalInterface.tscn
+res://Scenes/LocalInterface/Camera/GameplayCamera.gd

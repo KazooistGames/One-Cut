@@ -1,7 +1,8 @@
+MarginContainer
+GameplayHarness
 Guy
 MultiplayerSpawner
 ColorRect
-MarginContainer
 CollisionShape2D
 StaticBody2D
 Node2D
@@ -11,4 +12,3 @@ Node
 Area2D
 CanvasLayer
 Sprite2D
-CollisionPolygon2D

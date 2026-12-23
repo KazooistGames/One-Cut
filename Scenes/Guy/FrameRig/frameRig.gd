@@ -25,6 +25,7 @@ signal finished()
 @onready var hurtbox : HurtBox = $hurtBox
 @onready var guy : Guy = get_parent()
 
+
 func _enter_tree() -> void:
 	sheet = $ready #guarantees it isnt null on load..
 	process_physics_priority = 1
@@ -78,9 +79,6 @@ func _simulate_current_frame(container : Node2D, box_sheets : Array[BoxSheet]):
 	var active_frame_index = current_frame_index - sheet.first_i
 	assert(container != null)
 	var colliders = container.get_children().filter(func(x : Node): return x is CollisionShape2D and not x.is_queued_for_deletion())
-	#if colliders.size() != box_sheets.size():
-		#equalize_box_colliders(box_sheets, container)
-		#return
 	assert(colliders.size() == box_sheets.size())
 	for index in range(min(colliders.size(), box_sheets.size())): # just a little robustness to prevent us from ever getting and index issue
 		var box_sheet : BoxSheet = box_sheets[index]
@@ -144,20 +142,21 @@ func equalize_box_colliders(box_frames : Array[BoxSheet], container : Node2D):
 		colliders[i].debug_color.a = 0.3
 
 			
-func set_collider_frame(collider : CollisionShape2D, frames : BoxSheet, active_frame_index : int):
+func set_collider_frame(collider : CollisionShape2D, f : BoxSheet, active_frame_index : int):
 	# uses ternaries as null coalescion to avoid editor error spam
-	var index = active_frame_index
-	var frame_offset = frames.offset[index] if index >= 0 and index < frames.offset.size() else null
-	var frame_radius = frames.radius[index] if index >= 0 and index < frames.radius.size() else null
-	var frame_height = frames.height[index] if index >= 0 and index < frames.height.size() else null
-	var frame_rotation = frames.rotation[index] if index >= 0 and index < frames.rotation.size() else null
-	
-	if frame_offset != null:
-		frame_offset.x *= -guy.facing_direction 
-		collider.position = frame_offset
-	if frame_radius != null:
-		collider.shape.radius = frame_radius
-	if frame_height != null:
-		collider.shape.height = frame_height	
-	if frame_rotation != null:
-		collider.rotation_degrees = frame_rotation
+	var idx = active_frame_index
+	if idx < 0:
+		return	
+	if idx < f.offset.size():
+		var f_offset = f.offset[idx]
+		f_offset.x *= -guy.facing_direction 
+		collider.position = f_offset
+	if idx < f.radius.size():
+		var f_radius = f.radius[idx]
+		collider.shape.radius = f_radius
+	if idx < f.height.size():
+		var f_height = f.height[idx]
+		collider.shape.height = f_height	
+	if idx < f.rotation.size():
+		var f_rotation = f.rotation[idx]
+		collider.rotation_degrees = f_rotation

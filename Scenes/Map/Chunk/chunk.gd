@@ -17,7 +17,7 @@ var corner_min : Vector2i :
 		for coord : Vector2i in grid_candidates.keys():
 			min_x = min(min_x, coord.x)
 			min_y = min(min_y, coord.y)
-		corner_min = Vector2i(min_x, min_y)
+		corner_min = Vector2i(int(min_x), int(min_y))
 		return corner_min
 
 var corner_max : Vector2i :

@@ -131,8 +131,8 @@ func assert_render_resolution():
 	if OneCut.at_title(): # render for title screen
 		get_window().content_scale_size = GAMEPLAY_RESOLUTION
 		position = Vector2i.ZERO
-		PlayerInterface.camera.fixed = false
-		PlayerInterface.menu.toggle(false)	
+		LocalInterface.camera.fixed = false
+		LocalInterface.toggle_menu(false)	
 			
 	elif OneCut.is_home():
 		# fixed camera that renders exactly the entire hub
@@ -140,9 +140,9 @@ func assert_render_resolution():
 		get_window().content_scale_size = true_map_size
 		fixed_spot = true_map_size / 2
 		fixed = true
-		PlayerInterface.menu.toggle(true)
+		LocalInterface.toggle_menu(true)
 		
 	elif OneCut.is_playing(): # playing
 		get_window().content_scale_size = GAMEPLAY_RESOLUTION
-		PlayerInterface.camera.fixed = false
-		PlayerInterface.menu.toggle(false)
+		LocalInterface.camera.fixed = false
+		LocalInterface.toggle_menu(false)
