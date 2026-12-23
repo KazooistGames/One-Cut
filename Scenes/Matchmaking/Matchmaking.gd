@@ -7,9 +7,9 @@ signal player_joined(player_id)
 signal player_left(player_id)
 
 #TODO: move map creation out to a subscriber of these signals
-signal created_game(game_data)
-signal joined_game(game_data)
-signal left_game(game_data)
+signal created_game()
+signal joined_game()
+signal left_game()
 
 var player_harnesses : Dictionary[int, PlayerHarness] = {}
 
@@ -25,12 +25,14 @@ func start_private_game():
 	var error := network_enet.host_p2p()
 	if not error:
 		initialize_player(1)
-	
+		created_game.emit()
 	
 func join_private_game():
 	var host_ip = '127.0.0.1'
 	#TODO: launch UI interaction to get IP address
-	network_enet.join(host_ip)
+	var error := network_enet.join_p2p(host_ip)
+	if not error:
+		joined_game.emit()
 	
 	
 func find_public_game():
@@ -62,8 +64,8 @@ func leave_game():
 
 
 func initialize_player(peer_id : int):
-
 	var new_harness : PlayerHarness = harness_prefab.instantiate()
+	new_harness.name = str(peer_id)
 	new_harness.set_multiplayer_authority(peer_id)
 	player_harnesses[peer_id] = new_harness
 	add_child(new_harness)

@@ -19,9 +19,9 @@ func _ready() -> void:
 	
 #TODO: rebuild this into some sort of testing harness outside the core code
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("Enter"):
+	if event.is_action_pressed("enter"):
 		build()
-	if event.is_action_pressed("Interact"):
+	if event.is_action_pressed("interact"):
 		if root_chunk:
 			root_chunk.toggle_tiles()
 

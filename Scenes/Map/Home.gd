@@ -3,6 +3,7 @@ class_name Home extends Map
 const MAP_SIZE := Vector2i(12, 5)
 
 @onready var home_guy : Guy = $Swordsman
+@onready var home_harness : PlayerHarness = $PlayerHarness
 
 func _ready() -> void:
 	super._ready()
@@ -10,7 +11,7 @@ func _ready() -> void:
 	await built
 	@warning_ignore("integer_division")
 	home_guy.position = MAP_SIZE * Cell.SIZE / 2 * Vector2i(1, -1)
-
+	LocalInterface.local_harness = home_harness
 
 func build():
 	reset.emit()

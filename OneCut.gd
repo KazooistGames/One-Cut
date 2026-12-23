@@ -23,39 +23,34 @@ enum LAYER{
 	OBSTACLES = 1 << 4
 }
 
-var active_scene : Node
-var target_scene : Node
-var true_map_size : Vector2i
+var active_scene : Node = null
+var target_scene : Node = null
 
 
 func _ready():
 	active_scene = get_tree().current_scene
 	target_scene = active_scene
 	get_window().content_scale_size = GAMEPLAY_RESOLUTION
-	Matchmaking.created_game.connect(duel)
-	Matchmaking.joined_game.connect(duel)
+	Matchmaking.created_game.connect(begin_game)
+	Matchmaking.joined_game.connect(begin_game)
 	Matchmaking.left_game.connect(go_home)
 
 
-func duel() -> void:
+func begin_game() -> void:
 	load_scene(DUEL_PATH)
 
 func go_home() -> void:
 	if not is_home():
 		load_scene(HOME_PATH)
 
-
 func quit() -> void:
-	if is_loading():
-		return
-	elif is_home():
-		get_tree().quit()
-	else:
-		load_scene(HOME_PATH)
-
+	LocalInterface.fade_out()
+	await LocalInterface.faded_out
+	get_tree().quit()
 
 func at_title() -> bool:
-	return active_scene == null
+	if active_scene == null: return false
+	return not active_scene is Map
 	
 func is_home() -> bool:
 	if active_scene == null: return false

@@ -38,12 +38,13 @@ func _input(event: InputEvent) -> void:
 		if event.is_pressed() and not event.is_echo():
 			OneCut.load_scene(OneCut.HOME_PATH)
 			return
-	elif event.is_action_pressed("Escape"):
+	elif event.is_action_pressed("escape"):
 		toggle_menu()
 		return
 
 	if not local_harness:
 		return
+		
 	assert(local_harness.is_multiplayer_authority())
 	
 	if menu.visible:

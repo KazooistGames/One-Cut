@@ -20,19 +20,20 @@ enum Action {
 @export var held_mask: int = 0
 @export var press_seq: int = 0
 
-var _prev_held_mask: int = 0
-var _seen_press_seq: int = 0
-
-var just_pressed_mask: int = 0
-var just_released_mask: int = 0
-
-var guy: Guy = null :
+@export var guy: Guy = null :
 	get():
 		return guy
 	set(value):
 		guy = value
 		if guy:
 			guy.set_multiplayer_authority(get_multiplayer_authority())
+			
+var _prev_held_mask: int = 0
+var _seen_press_seq: int = 0
+
+var just_pressed_mask: int = 0
+var just_released_mask: int = 0
+
 
 @onready var synchronizer : MultiplayerSynchronizer = $MultiplayerSynchronizer
 
