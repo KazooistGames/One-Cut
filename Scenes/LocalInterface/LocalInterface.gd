@@ -9,15 +9,6 @@ Responsible for handling physical inputs and physical outputs.
 
 const clear_color : Color = Color(Color.BLACK, 0.0)
 
-const INPUT_MAP := {
-	"move_left":  PlayerHarness.Action.left,
-	"move_right": PlayerHarness.Action.right,
-	"move_up":    PlayerHarness.Action.up,
-	"move_down":  PlayerHarness.Action.down,
-	"Interact":   PlayerHarness.Action.interact,
-	"smash":      PlayerHarness.Action.smash,
-}
-
 var curtain_tween : Tween
 
 var local_harness : PlayerHarness
@@ -36,34 +27,30 @@ func _ready():
 func _input(event: InputEvent) -> void:
 	if OneCut.at_title() and not OneCut.is_loading():
 		if event.is_pressed() and not event.is_echo():
-			OneCut.load_scene(OneCut.HOME_PATH)
+			OneCut.go_home()
 			return
 	elif event.is_action_pressed("escape"):
 		toggle_menu()
 		return
 
-	if not local_harness:
-		return
-		
-	assert(local_harness.is_multiplayer_authority())
-	
-	if menu.visible:
-		local_harness.held_mask = 0
-		return
+	if local_harness:
+		assert(local_harness.is_multiplayer_authority())	
+		if menu.visible:
+			local_harness.held_mask = 0
+			return
 
-	# Ignore mouse motion / non-action events immediately
-	if not event.is_action_type():
-		return
+		# Ignore mouse motion / non-action events immediately
+		if not event.is_action_type():
+			return
 
-	for action_name in INPUT_MAP:
-		var flag: int = INPUT_MAP[action_name]
-		if event.is_action_pressed(action_name, false, true):
-			local_harness.held_mask |= flag
-			local_harness.tap_mask ^= flag
-			break
-		elif event.is_action_released(action_name, true):
-			local_harness.held_mask &= ~flag
-			break
+		for action_name in PlayerHarness.Action.keys():
+			var flag: int = PlayerHarness.Action[action_name]
+			if event.is_action_pressed(action_name, false, true):
+				local_harness.held_mask |= flag
+				break
+			elif event.is_action_released(action_name, true):
+				local_harness.held_mask &= ~flag
+				break
 	
 
 func fade_in(period : float = 0.75):
@@ -103,12 +90,20 @@ func toggle_menu(value = null):
 
 
 func _on_quit_pressed() -> void:
-	OneCut.quit()
+	toggle_menu(false)
+	if OneCut.is_playing():
+		Matchmaking.leave_session()
+	else:
+		OneCut.quit()
 
 
 func _on_host_pressed() -> void:
-	Matchmaking.start_private_game()
+	toggle_menu(false)
+	Matchmaking.start_private_session()
 
 
 func _on_join_pressed() -> void:
-	Matchmaking.join_private_game()		
+	toggle_menu(false)
+	Matchmaking.join_private_session()		
+	
+	

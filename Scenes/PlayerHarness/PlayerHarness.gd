@@ -34,7 +34,6 @@ var _seen_press_seq: int = 0
 var just_pressed_mask: int = 0
 var just_released_mask: int = 0
 
-
 @onready var synchronizer : MultiplayerSynchronizer = $MultiplayerSynchronizer
 
 func _physics_process(_delta: float) -> void:

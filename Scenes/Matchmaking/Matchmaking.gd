@@ -7,9 +7,9 @@ signal player_joined(player_id)
 signal player_left(player_id)
 
 #TODO: move map creation out to a subscriber of these signals
-signal created_game()
-signal joined_game()
-signal left_game()
+signal created_session()
+signal joined_session()
+signal left_session()
 
 var player_harnesses : Dictionary[int, PlayerHarness] = {}
 
@@ -21,21 +21,21 @@ func _ready():
 	multiplayer.peer_disconnected.connect(_on_multiplayer_peer_disconnected)
 	
 	
-func start_private_game():
+func start_private_session():
 	var error := network_enet.host_p2p()
 	if not error:
 		initialize_player(1)
-		created_game.emit()
+		created_session.emit()
 	
-func join_private_game():
+func join_private_session():
 	var host_ip = '127.0.0.1'
 	#TODO: launch UI interaction to get IP address
 	var error := network_enet.join_p2p(host_ip)
 	if not error:
-		joined_game.emit()
+		joined_session.emit()
 	
 	
-func find_public_game():
+func find_public_session():
 	'''
 	Finds the best valid lobby to join or creates one
 	'''
@@ -58,10 +58,11 @@ func find_public_game():
 	return
 
 
-func leave_game():
+func leave_session():
 	network_enet.teardown_p2p()
 	network_steam.teardown_p2p()
-
+	left_session.emit()
+	
 
 func initialize_player(peer_id : int):
 	var new_harness : PlayerHarness = harness_prefab.instantiate()
