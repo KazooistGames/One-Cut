@@ -33,3 +33,5 @@ res://Scenes/PlayerInterface/LocalInterface.gd
 res://Scenes/PlayerInterface/Camera/GameplayCamera.tscn
 res://Scenes/LocalInterface/LocalInterface.tscn
 res://Scenes/LocalInterface/Camera/GameplayCamera.gd
+res://Scenes/LocalInterface/LocalInterface.gd
+res://Scenes/Matchmaking/PlayerHarness.gd

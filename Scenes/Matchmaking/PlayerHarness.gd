@@ -1,48 +1,64 @@
-class_name GameplayHarness extends Node
+class_name PlayerHarness extends Node
 
-'''
-specifically responsible for mapping physical input to gameplay controls over a guy
-'''
+enum Action {
+	left  = 1 << 0,
+	right = 1 << 1,
+	up    = 1 << 2,
+	down  = 1 << 3,
+	interact   = 1 << 4,
+	smash      = 1 << 5,
+}
 
-var guy : Guy = null
+# Sync these two properties via MultiplayerSynchronizer (Delta)
+@export var held_mask: int = 0
+@export var press_seq: int = 0
 
-func _ready():
-	guy = get_parent()
+var _prev_held_mask: int = 0
+var _seen_press_seq: int = 0
+
+var just_pressed_mask: int = 0
+var just_released_mask: int = 0
+
+var guy: Guy = null
+
+func _ready() -> void:
+	guy = get_parent() as Guy
 	assert(guy != null)
 
-func _process(delta : float) -> void:
-	assert(guy != null)
-	_movement_inputs(delta)
-	_combat_inputs(delta)
-	if Input.is_action_just_pressed("Interact"):
+func _physics_process(_delta: float) -> void:
+	_apply_guy_inputs()
+
+func _apply_guy_inputs() -> void:
+	# Detect edges across all buttons at once
+	just_pressed_mask = held_mask & ~_prev_held_mask
+	just_released_mask = ~held_mask & _prev_held_mask
+
+	# Catch ultra-fast taps where held_mask returned to 0 before this tick
+	if press_seq != _seen_press_seq and just_pressed_mask == 0:
+		# Optional: if you also send last_pressed_mask, you can trigger ultra-fast taps here
+		pass
+
+	_prev_held_mask = held_mask
+	_seen_press_seq = press_seq
+
+	# INTERACT (Edge)
+	if just_pressed_mask & Action.interact:
 		guy.interact()
-			
 
-func _movement_inputs(_delta : float) -> void:
-	assert(guy != null)
-	if Input.is_action_pressed("moveLeft") and Input.is_action_pressed("moveRight"):
-		guy.left_right = 0
-	elif Input.is_action_pressed("moveRight"):
-		guy.left_right = 1
-	elif Input.is_action_pressed("moveLeft"):
-		guy.left_right = -1
-	else:
-		guy.left_right = 0
-	
-	guy.jump_latch = Input.is_action_pressed("moveUp")
-		
-	if Input.is_action_pressed("moveDown"):
+	# MOVEMENT (Held State)
+	var left := bool(held_mask & Action.left)
+	var right := bool(held_mask & Action.right)
+	guy.left_right = int(right) - int(left)
+
+	guy.jump_latch = bool(held_mask & Action.up)
+
+	if held_mask & Action.down:
 		guy.duck()
 	else:
-		guy.release_duck()		
-		
+		guy.release_duck()
 
-func _combat_inputs(_delta : float) -> void:
-	assert(guy != null)
-	#TODO consider turning this into raw pass through as well
-	if Input.is_action_just_pressed("smash"):
+	# ATTACK (Edges)
+	if just_pressed_mask & Action.smash:
 		guy.charge()
-	elif Input.is_action_just_released("smash"):
+	elif just_released_mask & Action.smash:
 		guy.release()
-
-		
