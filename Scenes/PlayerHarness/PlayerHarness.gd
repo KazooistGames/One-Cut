@@ -7,7 +7,6 @@ Asserts peer-to-peer input authority decisions.
 '''
 #TODO: add synchronizer awareness
 
-
 enum Action {
 	left  = 1 << 0,
 	right = 1 << 1,

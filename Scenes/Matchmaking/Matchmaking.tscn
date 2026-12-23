@@ -4,6 +4,3 @@
 
 [node name="Matchmaking" type="Node" unique_id=1644415479]
 script = ExtResource("1_cd3so")
-
-[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=2012385944]
-spawn_path = NodePath("..")

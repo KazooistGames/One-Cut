@@ -16,8 +16,6 @@ var player_harnesses : Dictionary[int, PlayerHarness] = {}
 @onready var guy_prefab := preload("res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn")
 @onready var harness_prefab := preload("res://Scenes/PlayerHarness/PlayerHarness.tscn")
 
-@onready var spawner : MultiplayerSpawner = $MultiplayerSpawner
-
 func _ready():
 	multiplayer.peer_connected.connect(_on_multiplayer_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_multiplayer_peer_disconnected)
