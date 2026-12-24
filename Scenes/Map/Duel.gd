@@ -1,10 +1,10 @@
 class_name Duel extends Map
 
 	
-func build(seed : int):
+func build(map_seed : int):
 	reset.emit()
 	var rng = RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = map_seed
 	for chunk : Chunk in all_chunks.values():
 		chunk.queue_free()
 		all_chunks.erase(all_chunks.find_key(chunk))

@@ -9,6 +9,9 @@ signal created_session()
 signal joined_session()
 signal left_session()
 
+#TODO: use this as the signal that we are sync'd with the host's seed
+signal session_initialized() 
+
 var player_harnesses : Dictionary[int, PlayerHarness] = {}
 
 @onready var session_seed := randi()
@@ -92,7 +95,17 @@ func remove_all_players():
 func _on_multiplayer_peer_connected(peer_id):
 	initialize_player(peer_id)
 	player_joined.emit(peer_id)
+	if multiplayer.is_server():
+		seed_session.rpc_id(peer_id, session_seed)
+	
 	
 func _on_multiplayer_peer_disconnected(peer_id):
 	remove_player(peer_id)
 	player_left.emit(peer_id)
+
+#TODO: figure out an RPC sequence to guarantee matchmaking seed sharing
+@rpc('authority', 'reliable', 'call_remote')
+func seed_session(new_seed : int):
+	session_seed = new_seed
+	
+	

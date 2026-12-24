@@ -58,10 +58,10 @@ func initialize(size : Vector2i, offset := Vector2i.ZERO):
 	initialized.emit()
 
 	
-func generate(seed : int):
+func generate(map_seed : int):
 	#TODO: seed RNG, use it instead of global
 	var rng = RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = map_seed
 	while grid_cells.size() < grid_candidates.size():
 		perform_wave_collapse_round(rng)
 		await get_tree().process_frame

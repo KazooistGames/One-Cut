@@ -6,10 +6,10 @@ const MAP_SIZE := Vector2i(12, 5)
 @onready var home_harness : PlayerHarness = $PlayerHarness
 
 
-func build(seed : int):
+func build(map_seed : int):
 	reset.emit()
 	var rng = RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = map_seed
 	for chunk : Chunk in all_chunks.values():
 			chunk.queue_free()
 			all_chunks.erase(all_chunks.find_key(chunk))

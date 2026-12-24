@@ -4,7 +4,6 @@ var all_chunks : Dictionary[Vector2i, Chunk] = {}
 var chunk_box : Node2D
 var root_chunk : Chunk
 
-
 signal built
 signal reset
 	
@@ -15,10 +14,10 @@ func _ready() -> void:
 	add_child(chunk_box)
 
 
-func build(seed : int):
+func build(map_seed : int):
 	reset.emit()
 	var rng = RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = map_seed
 	for chunk : Chunk in all_chunks.values():
 			chunk.queue_free()
 			all_chunks.erase(all_chunks.find_key(chunk))
