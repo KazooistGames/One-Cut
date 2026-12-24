@@ -38,6 +38,12 @@ func build():
 	root_chunk.tile_over()
 	await root_chunk.tiled
 	built.emit()
+
+
+func get_spawn_point() -> Vector2i:
+	#TODO: create a proper spawning system
+	@warning_ignore("integer_division")
+	return root_chunk.actual_size * Cell.SIZE / 2 * Vector2i(1, -1)
 	
 	
 func spawn_chunk(chunk_coordinates : Vector2i, chunk_size : Vector2i, coordinate_offset := Vector2i.ZERO, cell_templates := Cell.Default_Templates) -> Chunk:

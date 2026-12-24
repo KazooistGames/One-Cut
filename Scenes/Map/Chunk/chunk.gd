@@ -29,6 +29,7 @@ var corner_max : Vector2i :
 		corner_max = Vector2i(max_x, max_y)
 		return corner_max
 
+## area by number of cells
 var actual_size : Vector2i :
 	get():
 		actual_size =  Vector2i(corner_max.x - corner_min.x + 1, corner_max.y - corner_min.y + 1)

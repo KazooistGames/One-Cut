@@ -15,6 +15,7 @@ const MAX_PLAYERS := 2
 
 signal loading()
 signal loaded()
+signal load_failed()
 
 # collision layers:
 enum LAYER{
@@ -25,6 +26,8 @@ enum LAYER{
 
 var active_scene : Node = null
 var target_scene : Node = null
+
+@onready var guy_prefab := preload("res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn")
 
 
 func _ready():
@@ -38,8 +41,24 @@ func _ready():
 
 func start_playing() -> void:
 	load_scene(DUEL_PATH)
+	var load_result : Signal = await interrupt([loaded, load_failed])
+	if load_result == loaded:
+		#create guys for each harness in matchmaking
+		#use current map to apply spawn strategy			
+		var map = active_scene as Map
+		for harness : PlayerHarness in Matchmaking.player_harnesses.values():
+			spawn_player(map, harness)
+		
+
+func spawn_player(map : Map, player_harness : PlayerHarness):
+	var new_guy = guy_prefab.instantiate()
+	# TODO: this is where you would setup player cosmetics or something
+	player_harness.guy = new_guy
+	map.add_child(new_guy)
+	new_guy.global_position = map.get_spawn_point()
 	
-	await loaded
+	
+
 
 func go_home() -> void:
 	if is_home():
@@ -77,6 +96,7 @@ func load_scene(scene_path : String) -> bool:
 	
 	var scene_prefab := load(scene_path)
 	if scene_prefab == null:
+		load_failed.emit()
 		return false
 	target_scene = scene_prefab.instantiate()
 	
@@ -102,8 +122,8 @@ static func unit_parabola(x:float, period:float):
 		return clampf(y, 0.0, 1.0)
 	
 	
-func await_any(interrupts : Array[Signal]) -> Signal:	
-	if interrupts.is_empty():
+func interrupt(signals : Array[Signal]) -> Signal:	
+	if signals.is_empty():
 		return Signal()
 	
 	# use refcounted as lightweight memory-safe container for our signal
@@ -112,13 +132,13 @@ func await_any(interrupts : Array[Signal]) -> Signal:
 	_internal_gate.add_user_signal("flag")
 	# we need a ref to an ad-hoc signal for this specific array of interrupts
 	var flag := Signal(_internal_gate, "flag")
-	var trigger := (func(winner: Signal) -> void: flag.emit(winner))
+	#var trigger := (func(winner: Signal) -> void: flag.emit(winner))
 	
 	# connect our internal _internal_gate to all signals
 	var connections : Array[Array] = []
-	for sig : Signal in interrupts:
+	for sig : Signal in signals:
 		#creates closure over each signal, then strips the external signal args
-		var closure := trigger.bind(sig).unbind(10) 
+		var closure := func(..._args) -> void: flag.emit(sig)
 		if not sig.is_connected(closure):
 			sig.connect(closure)
 			connections.append([sig, closure])

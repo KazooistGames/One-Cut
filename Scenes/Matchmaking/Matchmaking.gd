@@ -27,6 +27,7 @@ func start_private_session():
 		initialize_player(1)
 		created_session.emit()
 	
+	
 func join_private_session():
 	var host_ip = '127.0.0.1'
 	#TODO: launch UI interaction to get IP address
@@ -70,6 +71,8 @@ func initialize_player(peer_id : int):
 	new_harness.set_multiplayer_authority(peer_id)
 	player_harnesses[peer_id] = new_harness
 	add_child(new_harness)
+	if new_harness.is_multiplayer_authority():
+		LocalInterface.local_harness = new_harness
 	return new_harness
 	
 	
