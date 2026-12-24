@@ -14,7 +14,8 @@ signal session_initialized()
 
 var player_harnesses : Dictionary[int, PlayerHarness] = {}
 
-@onready var session_seed := randi()
+var session_seed : int
+
 @onready var harness_prefab := preload("res://Scenes/PlayerHarness/PlayerHarness.tscn")
 
 func _ready():
@@ -25,7 +26,7 @@ func _ready():
 func start_private_session():
 	var error := network_enet.host_p2p()
 	if not error:
-		session_seed = randi()
+		initialize_session(randi())
 		initialize_player(1)
 		created_session.emit()
 		
@@ -34,6 +35,7 @@ func join_private_session():
 	var host_ip = '127.0.0.1'
 	#TODO: launch UI interaction to get IP address
 	var error := network_enet.join_p2p(host_ip)
+	#TODO : what do we do if client fails to join?
 	if error == OK:
 		joined_session.emit()
 	
@@ -54,8 +56,9 @@ func find_public_session():
 	if candidate_lobby_ids.is_empty():
 		var error := await network_steam.host_p2p(game_data)
 		if error == OK:
-			session_seed = randi()
 			initialize_player(1)
+			initialize_session(randi())
+			created_session.emit()
 	else:
 		network_steam.join_p2p(candidate_lobby_ids.pick_random())		
 	return
@@ -73,7 +76,7 @@ func initialize_player(peer_id : int):
 	new_harness.set_multiplayer_authority(peer_id)
 	player_harnesses[peer_id] = new_harness
 	add_child(new_harness)
-	if new_harness.is_multiplayer_authority():
+	if peer_id == multiplayer.get_unique_id():
 		LocalInterface.local_harness = new_harness
 	return new_harness
 	
@@ -93,19 +96,22 @@ func remove_all_players():
 
 
 func _on_multiplayer_peer_connected(peer_id):
+	print("%s connected" % peer_id)
 	initialize_player(peer_id)
 	player_joined.emit(peer_id)
 	if multiplayer.is_server():
-		seed_session.rpc_id(peer_id, session_seed)
+		initialize_session.rpc_id(peer_id, session_seed)
 	
 	
 func _on_multiplayer_peer_disconnected(peer_id):
+	print("%s disconnected" % peer_id)
 	remove_player(peer_id)
 	player_left.emit(peer_id)
 
 #TODO: figure out an RPC sequence to guarantee matchmaking seed sharing
 @rpc('authority', 'reliable', 'call_remote')
-func seed_session(new_seed : int):
+func initialize_session(new_seed : int):
 	session_seed = new_seed
+	session_initialized.emit()
 	
 	

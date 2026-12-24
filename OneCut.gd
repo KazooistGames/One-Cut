@@ -33,8 +33,9 @@ func _ready():
 	active_scene = get_tree().current_scene
 	target_scene = active_scene
 	get_window().content_scale_size = GAMEPLAY_RESOLUTION
-	Matchmaking.created_session.connect(start_playing)
-	Matchmaking.joined_session.connect(start_playing)
+	#Matchmaking.created_session.connect(start_playing)
+	#Matchmaking.joined_session.connect(start_playing)
+	Matchmaking.session_initialized.connect(start_playing)
 	Matchmaking.left_session.connect(go_home)
 		
 
