@@ -11,10 +11,7 @@ signal left_session()
 
 var player_harnesses : Dictionary[int, PlayerHarness] = {}
 
-#TODO: set this up to sync over network as players join.
-@onready var random := RandomNumberGenerator.new()
-
-@onready var guy_prefab := preload("res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn")
+@onready var session_seed := randi()
 @onready var harness_prefab := preload("res://Scenes/PlayerHarness/PlayerHarness.tscn")
 
 func _ready():
@@ -23,18 +20,18 @@ func _ready():
 	
 	
 func start_private_session():
-	random.randomize()
 	var error := network_enet.host_p2p()
 	if not error:
+		session_seed = randi()
 		initialize_player(1)
 		created_session.emit()
-	
+		
 	
 func join_private_session():
 	var host_ip = '127.0.0.1'
 	#TODO: launch UI interaction to get IP address
 	var error := network_enet.join_p2p(host_ip)
-	if not error:
+	if error == OK:
 		joined_session.emit()
 	
 	
@@ -52,9 +49,9 @@ func find_public_session():
 			candidate_lobby_ids.append(lobby_id)
 	var game_data : Dictionary[String, String] = {}
 	if candidate_lobby_ids.is_empty():
-		random.randomize()
 		var error := await network_steam.host_p2p(game_data)
 		if error == OK:
+			session_seed = randi()
 			initialize_player(1)
 	else:
 		network_steam.join_p2p(candidate_lobby_ids.pick_random())		

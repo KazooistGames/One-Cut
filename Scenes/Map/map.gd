@@ -15,14 +15,16 @@ func _ready() -> void:
 	add_child(chunk_box)
 
 
-func build():
+func build(seed : int):
 	reset.emit()
+	var rng = RandomNumberGenerator.new()
+	rng.seed = seed
 	for chunk : Chunk in all_chunks.values():
 			chunk.queue_free()
 			all_chunks.erase(all_chunks.find_key(chunk))
 			
 	root_chunk = chunk_spawn(Vector2i.ZERO, Vector2i(12, 4) )	
-	root_chunk.generate()
+	root_chunk.generate(rng.randi())
 	await root_chunk.generated
 	root_chunk.tile_over()
 	await root_chunk.tiled

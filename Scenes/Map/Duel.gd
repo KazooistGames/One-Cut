@@ -1,29 +1,27 @@
 class_name Duel extends Map
 
 	
-func _ready() -> void:
-	super._ready()
-	build()
-
-func build():
+func build(seed : int):
 	reset.emit()
+	var rng = RandomNumberGenerator.new()
+	rng.seed = seed
 	for chunk : Chunk in all_chunks.values():
 		chunk.queue_free()
 		all_chunks.erase(all_chunks.find_key(chunk))
 
 			
 	root_chunk = chunk_spawn(Vector2i.ZERO, Chunk.DEFAULT_SIZE )	
-	root_chunk.generate()
+	root_chunk.generate(rng.randi())
 	#update_viewport_container_bounds()
 	
 	await root_chunk.generated
 	var left = chunk_extrude(Vector2i.ZERO, Vector2i.LEFT)
 	var right = chunk_extrude(Vector2i.ZERO, Vector2i.RIGHT)
 
-	left.generate()
+	left.generate(rng.randi())
 	await left.generated 
 
-	right.generate()
+	right.generate(rng.randi())
 	await right.generated  
 	
 	# FINAL COLLAPSE INTO ONE GRID/CHUNK

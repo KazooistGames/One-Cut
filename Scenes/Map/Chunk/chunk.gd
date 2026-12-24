@@ -1,14 +1,19 @@
 class_name Chunk extends Node2D
 
 const DEFAULT_SIZE := Vector2i(6,4)
-var random = RandomNumberGenerator.new()
+
+signal collapsed_cell
+signal initialized
+signal generated
+signal tiled
+
+var random : RandomNumberGenerator
 
 var entropy_propagation_queue : Array[Vector2i] = []
 var grid_cells : Dictionary[Vector2i, Cell]
 var grid_candidates : Dictionary[Vector2i, Array]
 var contradictions := 0
 var contradiction_coordinates := Vector2i.ZERO
-
 var grid_tiles : Dictionary[Vector2i, Tile]
 
 var corner_min : Vector2i :
@@ -34,13 +39,10 @@ var actual_size : Vector2i :
 	get():
 		actual_size =  Vector2i(corner_max.x - corner_min.x + 1, corner_max.y - corner_min.y + 1)
 		return actual_size
-		
+			
 var cell_templates : Array[Cell] = Cell.Default_Templates
 		
-signal collapsed_cell
-signal initialized
-signal generated
-signal tiled
+
 
 
 func initialize(size : Vector2i, offset := Vector2i.ZERO):
@@ -56,9 +58,12 @@ func initialize(size : Vector2i, offset := Vector2i.ZERO):
 	initialized.emit()
 
 	
-func generate():
+func generate(seed : int):
+	#TODO: seed RNG, use it instead of global
+	var rng = RandomNumberGenerator.new()
+	rng.seed = seed
 	while grid_cells.size() < grid_candidates.size():
-		perform_wave_collapse_round()
+		perform_wave_collapse_round(rng)
 		await get_tree().process_frame
 	generated.emit()	
 
@@ -78,9 +83,12 @@ func toggle_tiles():
 			continue
 		grid_tiles[coord].toggle_visibility()
 		
-func perform_wave_collapse_round():
+func perform_wave_collapse_round(rng : RandomNumberGenerator):
 	# Find the uncollapsed cells with the fewest candidates and pick one at random
-	var collapse_coordinates = lowest_entropy_coordinates().pick_random()
+	
+	var low_entropy_candidates = lowest_entropy_coordinates()
+	var random_index = rng.randi_range(0, low_entropy_candidates.size()-1)
+	var collapse_coordinates = low_entropy_candidates[random_index]
 	
 	if grid_candidates[collapse_coordinates].size() == 0:
 		push_warning(collapse_coordinates, ' cannot be collapsed: options not present')

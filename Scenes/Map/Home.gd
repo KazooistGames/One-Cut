@@ -5,23 +5,18 @@ const MAP_SIZE := Vector2i(12, 5)
 @onready var home_guy : Guy = $Swordsman
 @onready var home_harness : PlayerHarness = $PlayerHarness
 
-func _ready() -> void:
-	super._ready()
-	build()
-	await built
-	@warning_ignore("integer_division")
-	home_guy.position = MAP_SIZE * Cell.SIZE / 2 * Vector2i(1, -1)
-	LocalInterface.local_harness = home_harness
 
-func build():
+func build(seed : int):
 	reset.emit()
+	var rng = RandomNumberGenerator.new()
+	rng.seed = seed
 	for chunk : Chunk in all_chunks.values():
 			chunk.queue_free()
 			all_chunks.erase(all_chunks.find_key(chunk))
 			
 	root_chunk = chunk_spawn(Vector2i.ZERO,  MAP_SIZE)	
 	
-	root_chunk.generate()
+	root_chunk.generate(rng.randi())
 	await root_chunk.generated
 	
 	#guarantee dirt at bottom
@@ -40,6 +35,8 @@ func build():
 	root_chunk.tile_over()
 	await root_chunk.tiled
 	built.emit()
-
+	@warning_ignore("integer_division")
+	home_guy.position = MAP_SIZE * Cell.SIZE / 2 * Vector2i(1, -1)
+	LocalInterface.local_harness = home_harness
 
 	

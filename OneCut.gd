@@ -6,11 +6,9 @@ Core module. Primary game session lifecycle lives here.
  
 #TODO: map/scene management based on matchmaking lifecycle signals
 
-const HOME_PATH := "res://Scenes/Map/HOME.tscn"
-const DUEL_PATH :=  "res://Scenes/Map/Duel.tscn"
+
 
 const GAMEPLAY_RESOLUTION := Vector2i(480, 270)
-
 const MAX_PLAYERS := 2
 
 signal loading()
@@ -28,7 +26,8 @@ var active_scene : Node = null
 var target_scene : Node = null
 
 @onready var guy_prefab := preload("res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn")
-
+@onready var home_prefab := preload("res://Scenes/Map/HOME.tscn")
+@onready var duel_prefab :=  preload("res://Scenes/Map/Duel.tscn")
 
 func _ready():
 	active_scene = get_tree().current_scene
@@ -37,17 +36,6 @@ func _ready():
 	Matchmaking.created_session.connect(start_playing)
 	Matchmaking.joined_session.connect(start_playing)
 	Matchmaking.left_session.connect(go_home)
-
-
-func start_playing() -> void:
-	load_scene(DUEL_PATH)
-	var load_result : Signal = await interrupt([loaded, load_failed])
-	if load_result == loaded:
-		#create guys for each harness in matchmaking
-		#use current map to apply spawn strategy			
-		var map = active_scene as Map
-		for harness : PlayerHarness in Matchmaking.player_harnesses.values():
-			spawn_player(map, harness)
 		
 
 func spawn_player(map : Map, player_harness : PlayerHarness):
@@ -59,11 +47,23 @@ func spawn_player(map : Map, player_harness : PlayerHarness):
 	
 	
 
+func start_playing() -> void:
+	var new_duel_map = duel_prefab.instantiate() as Map
+	switch_scene(new_duel_map, new_duel_map.build.bind(Matchmaking.session_seed))
+	var load_result : Signal = await interrupt([loaded, load_failed])
+	if load_result == loaded:
+		#create guys for each harness in matchmaking
+		#use current map to apply spawn strategy			
+		var map = active_scene as Map
+		for harness : PlayerHarness in Matchmaking.player_harnesses.values():
+			spawn_player(map, harness)
+
 
 func go_home() -> void:
 	if is_home():
 		return
-	await load_scene(HOME_PATH)
+	var new_home = home_prefab.instantiate() as Map
+	switch_scene(new_home, new_home.build.bind(randi()))
  	
 
 func quit() -> void:
@@ -71,13 +71,14 @@ func quit() -> void:
 	await LocalInterface.faded_out
 	get_tree().quit()
 
+
 func at_title() -> bool:
 	if active_scene == null: return false
 	return not active_scene is Map
 	
 func is_home() -> bool:
 	if active_scene == null: return false
-	return active_scene.scene_file_path == HOME_PATH
+	return active_scene.scene_file_path == home_prefab.resource_path
 
 func is_loading() -> bool:
 	return active_scene != target_scene
@@ -87,28 +88,23 @@ func is_playing() -> bool:
 	return not(at_title() or is_home() or is_loading())
 
 	
-func load_scene(scene_path : String) -> bool:
-	assert(scene_path != '')
+func switch_scene(new_scene : Node, callback : Callable = Callable()) -> bool:
+	assert(new_scene != null)
 	assert(active_scene != null)
+	
+	target_scene = new_scene
+	if active_scene.scene_file_path == target_scene.scene_file_path:
+		push_warning('Reloading scene: ', target_scene.scene_file_path)
 
-	if active_scene.scene_file_path == scene_path:
-		push_warning('scene already loaded, reloading: ', scene_path)
-	
-	var scene_prefab := load(scene_path)
-	if scene_prefab == null:
-		load_failed.emit()
-		return false
-	target_scene = scene_prefab.instantiate()
-	
 	LocalInterface.fade_out()
 	await LocalInterface.faded_out	
 	loading.emit()
 	active_scene.queue_free()
-
 	add_child(target_scene)
 
-	if target_scene is Map: # custom business logic for our map generation
-		await target_scene.built
+	#TODO: convert this into a callback system somehow
+	if callback.is_valid(): # custom business logic for our map generation
+		await callback.call()
 		
 	active_scene = target_scene
 	loaded.emit()
