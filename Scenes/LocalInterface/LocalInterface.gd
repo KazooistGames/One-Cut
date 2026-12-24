@@ -9,20 +9,23 @@ Responsible for handling physical inputs and physical outputs.
 
 const clear_color : Color = Color(Color.BLACK, 0.0)
 
-var curtain_tween : Tween
+signal faded_in 
+signal faded_out
 
+
+var curtain_tween : Tween
 var local_harness : PlayerHarness
 
 @onready var menu : MarginContainer = $Menu
 @onready var camera : GameplayCamera = $Camera
 @onready var curtains : ColorRect = $Curtains
 
-signal faded_in 
-signal faded_out
-
 func _ready():
 	fade_in(3)
 
+func _process(delta: float) -> void:
+	if local_harness:
+		camera.target_guy = local_harness.guy
 
 func _input(event: InputEvent) -> void:
 	if OneCut.at_title() and not OneCut.is_loading():

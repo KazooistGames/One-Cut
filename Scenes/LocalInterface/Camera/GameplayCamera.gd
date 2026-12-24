@@ -140,7 +140,7 @@ func assert_render_resolution():
 		get_window().content_scale_size = true_map_size
 		fixed_spot = true_map_size / 2
 		fixed = true
-		LocalInterface.toggle_menu(true)
+		LocalInterface.toggle_menu(false)
 		
 	elif OneCut.is_playing(): # playing
 		get_window().content_scale_size = GAMEPLAY_RESOLUTION
