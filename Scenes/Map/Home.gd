@@ -19,7 +19,7 @@ func build():
 			chunk.queue_free()
 			all_chunks.erase(all_chunks.find_key(chunk))
 			
-	root_chunk = spawn_chunk(Vector2i.ZERO,  MAP_SIZE)	
+	root_chunk = chunk_spawn(Vector2i.ZERO,  MAP_SIZE)	
 	
 	root_chunk.generate()
 	await root_chunk.generated

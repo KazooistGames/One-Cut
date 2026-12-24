@@ -12,13 +12,13 @@ func build():
 		all_chunks.erase(all_chunks.find_key(chunk))
 
 			
-	root_chunk = spawn_chunk(Vector2i.ZERO, Chunk.DEFAULT_SIZE )	
+	root_chunk = chunk_spawn(Vector2i.ZERO, Chunk.DEFAULT_SIZE )	
 	root_chunk.generate()
 	#update_viewport_container_bounds()
 	
 	await root_chunk.generated
-	var left = extrude_chunk(Vector2i.ZERO, Vector2i.LEFT)
-	var right = extrude_chunk(Vector2i.ZERO, Vector2i.RIGHT)
+	var left = chunk_extrude(Vector2i.ZERO, Vector2i.LEFT)
+	var right = chunk_extrude(Vector2i.ZERO, Vector2i.RIGHT)
 
 	left.generate()
 	await left.generated 
@@ -30,7 +30,7 @@ func build():
 	var temp_chunk_iterator : Array[Chunk] = all_chunks.values().duplicate()
 	for chunk : Chunk in temp_chunk_iterator:
 		if chunk != root_chunk:
-			absorb_chunk(root_chunk, chunk)
+			chunk_absorb(root_chunk, chunk)
 			
 	var bottom_row := root_chunk.get_cell_row(root_chunk.corner_max.y)
 	if bottom_row.any(func(cell : Cell) : return cell.Tag == Cell.Biomes.underground):

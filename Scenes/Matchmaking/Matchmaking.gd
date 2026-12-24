@@ -5,13 +5,14 @@ Maintains player hanresses and manages underlying method of connecting players.
 
 signal player_joined(player_id)
 signal player_left(player_id)
-
-#TODO: move map creation out to a subscriber of these signals
 signal created_session()
 signal joined_session()
 signal left_session()
 
 var player_harnesses : Dictionary[int, PlayerHarness] = {}
+
+#TODO: set this up to sync over network as players join.
+@onready var random := RandomNumberGenerator.new()
 
 @onready var guy_prefab := preload("res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn")
 @onready var harness_prefab := preload("res://Scenes/PlayerHarness/PlayerHarness.tscn")
@@ -22,6 +23,7 @@ func _ready():
 	
 	
 func start_private_session():
+	random.randomize()
 	var error := network_enet.host_p2p()
 	if not error:
 		initialize_player(1)
@@ -50,7 +52,7 @@ func find_public_session():
 			candidate_lobby_ids.append(lobby_id)
 	var game_data : Dictionary[String, String] = {}
 	if candidate_lobby_ids.is_empty():
-
+		random.randomize()
 		var error := await network_steam.host_p2p(game_data)
 		if error == OK:
 			initialize_player(1)

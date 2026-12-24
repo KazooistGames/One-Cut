@@ -38,3 +38,4 @@ res://Scenes/Matchmaking/PlayerHarness.gd
 res://Scenes/PlayerHarness/PlayerHarness.tscn
 res://Scenes/PlayerHarness/PlayerHarness.gd
 res://Scenes/Guy/Guy.tscn
+res://Scenes/Map/Duel.gd
