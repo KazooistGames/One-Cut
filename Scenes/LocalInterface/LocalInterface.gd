@@ -20,12 +20,9 @@ var local_harness : PlayerHarness
 @onready var camera : GameplayCamera = $Camera
 @onready var curtains : ColorRect = $Curtains
 
+
 func _ready():
 	fade_in(3)
-
-func _process(delta: float) -> void:
-	if local_harness:
-		camera.target_guy = local_harness.guy
 
 func _input(event: InputEvent) -> void:
 	if OneCut.at_title() and not OneCut.is_loading():
@@ -37,7 +34,10 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if local_harness:
+		print(local_harness.get_multiplayer_authority())
+		print(multiplayer.get_unique_id())
 		assert(local_harness.is_multiplayer_authority())	
+
 		if menu.visible:
 			local_harness.held_mask = 0
 			return

@@ -3,6 +3,7 @@ class_name Duel extends Map
 	
 func build(map_seed : int):
 	reset.emit()
+	# cannot rely on global rng since this is a coroutine
 	var rng = RandomNumberGenerator.new()
 	rng.seed = map_seed
 	for chunk : Chunk in all_chunks.values():

@@ -102,7 +102,8 @@ func perform_wave_collapse_round(rng : RandomNumberGenerator):
 		return
 
 	#pick a random viable template from virtual cells
-	var chosen_template = grid_candidates[collapse_coordinates].pick_random()
+	var rnd_idx = rng.randi_range(0, grid_candidates[collapse_coordinates].size()-1)
+	var chosen_template = grid_candidates[collapse_coordinates][rnd_idx]
 	collapse_cell(collapse_coordinates, chosen_template)
 	# recalculate grid entropy
 	while not entropy_propagation_queue.is_empty():
@@ -147,11 +148,6 @@ func collapse_cell(coordinates : Vector2i, chosen : Cell, inhibit_entropy := fal
 	grid_cells[coordinates] = chosen
 	grid_candidates[coordinates] = [chosen]
 
-	#var tile : Node = chosen.render()
-	#if tile != null:
-		#add_child(tile)
-		#tile.position = coordinates * Cell.SIZE
-	
 	if grid_cells.size() == grid_candidates.size():
 		collapsed_cell.emit()
 	

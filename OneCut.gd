@@ -29,6 +29,7 @@ var target_scene : Node = null
 @onready var home_prefab := preload("res://Scenes/Map/HOME.tscn")
 @onready var duel_prefab :=  preload("res://Scenes/Map/Duel.tscn")
 
+
 func _ready():
 	active_scene = get_tree().current_scene
 	target_scene = active_scene
@@ -37,16 +38,17 @@ func _ready():
 	#Matchmaking.joined_session.connect(start_playing)
 	Matchmaking.session_initialized.connect(start_playing)
 	Matchmaking.left_session.connect(go_home)
-		
+
 
 func spawn_player(map : Map, player_harness : PlayerHarness):
 	var new_guy = guy_prefab.instantiate()
 	# TODO: this is where you would setup player cosmetics or something
 	player_harness.guy = new_guy
+	if player_harness == LocalInterface.local_harness:
+		LocalInterface.camera.target_guy = new_guy
 	map.add_child(new_guy)
 	new_guy.global_position = map.get_spawn_point()
-	
-	
+
 
 func start_playing() -> void:
 	var new_duel_map = duel_prefab.instantiate() as Map
