@@ -11,7 +11,7 @@ const PORT : int = 9999
 func _ready() -> void:
 	multiplayer.connection_failed.connect(teardown_p2p)
 	multiplayer.server_disconnected.connect(teardown_p2p)
-	
+
 
 func host_p2p() -> Error:
 	teardown_p2p()
@@ -22,6 +22,7 @@ func host_p2p() -> Error:
 		return error_code
 	multiplayer.multiplayer_peer = peer
 	return OK
+
 
 #TODO: make this open peer connections to ALL clients 
 func join_p2p(ip_address) -> Error:

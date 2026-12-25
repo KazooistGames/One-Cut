@@ -1,10 +1,8 @@
-res://TITLE.tscn
-res://addons/godotsteam/editor/updater.tres
-res://Scenes/LocalInterface/LocalInterface.gd
-res://Scenes/Matchmaking/Matchmaking.gd
-res://OneCut.gd
-res://Scenes/Map/Chunk/chunk.gd
-res://Scenes/Map/Duel.gd
-res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn
 res://Scenes/PlayerHarness/PlayerHarness.tscn
 res://Scenes/Matchmaking/network_enet.gd
+res://Scenes/PlayerHarness/PlayerHarness.gd
+res://addons/godotsteam/editor/updater.tres
+res://Scenes/Matchmaking/Matchmaking.gd
+res://OneCut.gd
+res://Scenes/Map/map.gd
+res://Scenes/LocalInterface/LocalInterface.gd

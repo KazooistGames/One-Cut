@@ -7,8 +7,8 @@ var root_chunk : Chunk
 signal built
 signal reset
 	
-	
-@onready var chunk_prefab = preload("res://Scenes/Map/Chunk/chunk.tscn")
+@onready var chunk_prefab := preload("res://Scenes/Map/Chunk/chunk.tscn")
+
 func _ready() -> void:
 	chunk_box = Node2D.new()
 	add_child(chunk_box)
@@ -35,7 +35,7 @@ func get_spawn_point() -> Vector2i:
 	@warning_ignore("integer_division")
 	return (root_chunk.actual_size * Cell.SIZE / 2) * Vector2i(1, -1)
 	
-	
+
 func chunk_spawn(chunk_coordinates : Vector2i, chunk_size : Vector2i, coordinate_offset := Vector2i.ZERO, cell_templates := Cell.Default_Templates) -> Chunk:
 	var new_chunk : Chunk = chunk_prefab.instantiate()
 	chunk_box.add_child(new_chunk)

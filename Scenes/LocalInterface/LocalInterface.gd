@@ -35,7 +35,6 @@ func _input(event: InputEvent) -> void:
 
 	if local_harness:
 		assert(local_harness.is_multiplayer_authority())	
-
 		if menu.visible:
 			local_harness.held_mask = 0
 			return
@@ -52,7 +51,7 @@ func _input(event: InputEvent) -> void:
 			elif event.is_action_released(action_name, true):
 				local_harness.held_mask &= ~flag
 				break
-	
+
 
 func fade_in(period : float = 0.75):
 	if curtain_tween:
@@ -94,7 +93,7 @@ func _on_quit_pressed() -> void:
 	toggle_menu(false)
 	if OneCut.is_playing():
 		Matchmaking.leave_session()
-	else:
+	else: 
 		OneCut.quit()
 
 

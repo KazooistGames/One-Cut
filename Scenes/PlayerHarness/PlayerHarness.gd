@@ -16,17 +16,9 @@ enum Action {
 	smash      = 1 << 5,
 }
 
-# Sync these two properties via MultiplayerSynchronizer (Delta)
 @export var held_mask: int = 0
 @export var press_seq: int = 0
-
-@export var guy: Guy = null :
-	get():
-		return guy
-	set(value):
-		guy = value
-		if guy:
-			guy.set_multiplayer_authority(get_multiplayer_authority())
+@export var guy: Guy = null
 			
 var _prev_held_mask: int = 0
 var _seen_press_seq: int = 0
@@ -38,8 +30,9 @@ var just_released_mask: int = 0
 
 func _physics_process(_delta: float) -> void:
 	if guy:
+		guy.set_multiplayer_authority(get_multiplayer_authority())
 		_apply_guy_inputs()
-
+		
 func _apply_guy_inputs() -> void:
 	# Detect edges across all buttons at once
 	just_pressed_mask = held_mask & ~_prev_held_mask
@@ -61,7 +54,6 @@ func _apply_guy_inputs() -> void:
 	var left := bool(held_mask & Action.left)
 	var right := bool(held_mask & Action.right)
 	guy.left_right = int(right) - int(left)
-
 	guy.jump_latch = bool(held_mask & Action.up)
 
 	if held_mask & Action.down:

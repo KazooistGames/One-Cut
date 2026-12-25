@@ -22,15 +22,26 @@ func _ready():
 	multiplayer.server_disconnected.connect(_on_multiplayer_server_disconnected)
 
 
+func _process(delta):
+	for peer_id in player_harnesses.keys():
+		var authority = player_harnesses[peer_id].get_multiplayer_authority()
+		print("%s -> %s : %s" % [multiplayer.get_unique_id(), peer_id, authority])
+
+
 func start_private_session():
+	for peer_id in player_harnesses:
+		remove_player(peer_id)
+	player_harnesses.clear()
 	var error := network_enet.host_p2p()
 	if not error:
-		initialize_player(1)
 		initialize_session(randi())
 		created_session.emit()
 
 
 func join_private_session():
+	for peer_id in player_harnesses:
+		remove_player(peer_id)
+	player_harnesses.clear()
 	var host_ip = '127.0.0.1'
 	#TODO: launch UI interaction to get IP address
 	var error := network_enet.join_p2p(host_ip)
@@ -43,6 +54,9 @@ func find_public_session():
 	'''
 	Finds the best valid lobby to join or creates one
 	'''
+	for peer_id in player_harnesses:
+		remove_player(peer_id)
+	player_harnesses.clear()
 	network_steam.list_lobbies()
 	var lobbies = await Steam.lobby_match_list
 	var candidate_lobby_ids = []
@@ -55,7 +69,6 @@ func find_public_session():
 	if candidate_lobby_ids.is_empty():
 		var error := await network_steam.host_p2p(game_data)
 		if error == OK:
-			initialize_player(1)
 			initialize_session(randi())
 			created_session.emit()
 	else:
@@ -64,15 +77,18 @@ func find_public_session():
 
 
 func leave_session():
-	LocalInterface.local_harness.set_multiplayer_authority(1)
+	for peer_id in player_harnesses:
+		remove_player(peer_id)
+	player_harnesses.clear()
 	network_enet.teardown_p2p()
 	network_steam.teardown_p2p()
 	left_session.emit()
 
 
+
 func initialize_player(peer_id : int):
 	var new_harness : PlayerHarness = harness_prefab.instantiate()
-	new_harness.name = str(peer_id)
+	new_harness.name = "Harness_%s" % peer_id
 	new_harness.set_multiplayer_authority(peer_id)
 	add_child(new_harness)
 	if peer_id == multiplayer.get_unique_id():
@@ -82,7 +98,7 @@ func initialize_player(peer_id : int):
 
 
 func remove_player(peer_id : int):
-	assert(peer_id != multiplayer.multiplayer_peer.get_unique_id())
+	#assert(peer_id != multiplayer.multiplayer_peer.get_unique_id())
 	if peer_id == multiplayer.get_unique_id():
 		LocalInterface.local_harness = null
 	player_harnesses[peer_id].queue_free()
@@ -106,7 +122,9 @@ func _on_multiplayer_peer_disconnected(peer_id):
 
 
 func _on_multiplayer_connected_to_server():
-	initialize_player(multiplayer.get_unique_id())
+	return
+	#initialize_player(multiplayer.get_unique_id())
+
 
 func _on_multiplayer_server_disconnected():
 	leave_session()
@@ -115,6 +133,7 @@ func _on_multiplayer_server_disconnected():
 #TODO: also assert host's record of session state.
 @rpc('authority', 'reliable', 'call_remote')
 func initialize_session(new_seed : int):
+	initialize_player(multiplayer.get_unique_id())
 	print("seed %s on %s" % [new_seed, multiplayer.get_unique_id()])
 	session_seed = new_seed
 	session_initialized.emit()

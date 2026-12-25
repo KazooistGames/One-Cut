@@ -7,7 +7,6 @@ Core module. Primary game session lifecycle lives here.
 #TODO: map/scene management based on matchmaking lifecycle signals
 
 
-
 const GAMEPLAY_RESOLUTION := Vector2i(480, 270)
 const MAX_PLAYERS := 2
 
@@ -40,9 +39,10 @@ func _ready():
 	Matchmaking.left_session.connect(go_home)
 
 
-func spawn_player(player_id):
+func spawn_player(player_id : int):
 	var map = active_scene as Map
 	var new_guy = guy_prefab.instantiate()
+	new_guy.name = "Guy_%s" % player_id
 	# TODO: this is where you would setup player cosmetics or something
 	var player_harness : PlayerHarness = Matchmaking.player_harnesses[player_id]
 	player_harness.guy = new_guy
