@@ -8,16 +8,12 @@ signal player_left(player_id)
 signal created_session()
 signal joined_session()
 signal left_session()
-
-#TODO: use this as the signal that we are sync'd with the host's seed
 signal session_initialized() 
 
 var player_harnesses : Dictionary[int, PlayerHarness] = {}
-
 var session_seed : int
 
 @onready var harness_prefab := preload("res://Scenes/PlayerHarness/PlayerHarness.tscn")
-
 
 func _ready():
 	multiplayer.peer_connected.connect(_on_multiplayer_peer_connected)
@@ -25,11 +21,12 @@ func _ready():
 	multiplayer.connected_to_server.connect(_on_multiplayer_connected_to_server)
 	multiplayer.server_disconnected.connect(_on_multiplayer_server_disconnected)
 
+
 func start_private_session():
 	var error := network_enet.host_p2p()
 	if not error:
-		initialize_session(randi())
 		initialize_player(1)
+		initialize_session(randi())
 		created_session.emit()
 
 
@@ -93,14 +90,6 @@ func remove_player(peer_id : int):
 	return
 
 
-func remove_all_players():
-	LocalInterface.camera.target_guy = null
-	for peer in player_harnesses.keys():
-		remove_player(peer)
-	player_harnesses.clear()
-
-
-
 func _on_multiplayer_peer_connected(peer_id):
 	print("%s connected to %s" % [peer_id, multiplayer.get_unique_id()])
 	initialize_player(peer_id)
@@ -111,8 +100,9 @@ func _on_multiplayer_peer_connected(peer_id):
 
 func _on_multiplayer_peer_disconnected(peer_id):
 	print("%s disconnected from %s" % [peer_id, multiplayer.get_unique_id()])
+	var player_guy : Guy = player_harnesses[peer_id].guy
 	remove_player(peer_id)
-	player_left.emit(peer_id)
+	player_left.emit(player_guy)
 
 
 func _on_multiplayer_connected_to_server():
@@ -122,6 +112,7 @@ func _on_multiplayer_server_disconnected():
 	leave_session()
 	
 
+#TODO: also assert host's record of session state.
 @rpc('authority', 'reliable', 'call_remote')
 func initialize_session(new_seed : int):
 	print("seed %s on %s" % [new_seed, multiplayer.get_unique_id()])

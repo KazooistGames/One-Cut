@@ -40,14 +40,22 @@ func _ready():
 	Matchmaking.left_session.connect(go_home)
 
 
-func spawn_player(map : Map, player_harness : PlayerHarness):
+func spawn_player(player_id):
+	var map = active_scene as Map
 	var new_guy = guy_prefab.instantiate()
 	# TODO: this is where you would setup player cosmetics or something
+	var player_harness : PlayerHarness = Matchmaking.player_harnesses[player_id]
 	player_harness.guy = new_guy
 	if player_harness == LocalInterface.local_harness:
 		LocalInterface.camera.target_guy = new_guy
 	map.add_child(new_guy)
 	new_guy.global_position = map.get_spawn_point()
+	print("spawned %s on %s" % [player_id, multiplayer.get_unique_id()])
+
+
+func despawn_player(player_guy : Guy):
+	if player_guy:
+		player_guy.queue_free()
 
 
 func start_playing() -> void:
@@ -56,10 +64,13 @@ func start_playing() -> void:
 	var load_result : Signal = await interrupt([loaded, load_failed])
 	if load_result == loaded:
 		#create guys for each harness in matchmaking
-		#use current map to apply spawn strategy			
-		var map = active_scene as Map
-		for harness : PlayerHarness in Matchmaking.player_harnesses.values():
-			spawn_player(map, harness)
+		#use current map to apply spawn strategy	
+		for player_id in Matchmaking.player_harnesses.keys():
+			spawn_player(player_id)
+	if not Matchmaking.player_joined.is_connected(spawn_player):
+		Matchmaking.player_joined.connect(spawn_player)
+	if not Matchmaking.player_left.is_connected(despawn_player):
+		Matchmaking.player_left.connect(despawn_player)
 
 
 func go_home() -> void:
@@ -67,7 +78,11 @@ func go_home() -> void:
 		return
 	var new_home = home_prefab.instantiate() as Map
 	switch_scene(new_home, new_home.build.bind(randi()))
- 	
+	if Matchmaking.player_joined.is_connected(spawn_player):
+		Matchmaking.player_joined.disconnect(spawn_player)
+	if Matchmaking.player_left.is_connected(despawn_player):
+		Matchmaking.player_left.disconnect(despawn_player)
+
 
 func quit() -> void:
 	LocalInterface.fade_out()

@@ -23,7 +23,7 @@ func host_p2p() -> Error:
 	multiplayer.multiplayer_peer = peer
 	return OK
 
-
+#TODO: make this open peer connections to ALL clients 
 func join_p2p(ip_address) -> Error:
 	teardown_p2p()
 	var peer := ENetMultiplayerPeer.new()

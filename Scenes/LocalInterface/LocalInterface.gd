@@ -34,8 +34,6 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if local_harness:
-		print(local_harness.get_multiplayer_authority())
-		print(multiplayer.get_unique_id())
 		assert(local_harness.is_multiplayer_authority())	
 
 		if menu.visible:

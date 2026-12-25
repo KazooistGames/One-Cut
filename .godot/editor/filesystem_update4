@@ -6,3 +6,5 @@ res://OneCut.gd
 res://Scenes/Map/Chunk/chunk.gd
 res://Scenes/Map/Duel.gd
 res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn
+res://Scenes/PlayerHarness/PlayerHarness.tscn
+res://Scenes/Matchmaking/network_enet.gd
