@@ -6,3 +6,6 @@ res://Scenes/Matchmaking/Matchmaking.gd
 res://OneCut.gd
 res://Scenes/Map/map.gd
 res://Scenes/LocalInterface/LocalInterface.gd
+res://Scenes/Map/Home.gd
+res://Scenes/Guy/Guy.tscn
+res://Scenes/Matchmaking/Matchmaking.tscn

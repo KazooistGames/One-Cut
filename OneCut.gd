@@ -33,9 +33,7 @@ func _ready():
 	active_scene = get_tree().current_scene
 	target_scene = active_scene
 	get_window().content_scale_size = GAMEPLAY_RESOLUTION
-	#Matchmaking.created_session.connect(start_playing)
-	#Matchmaking.joined_session.connect(start_playing)
-	Matchmaking.session_initialized.connect(start_playing)
+	Matchmaking.session_initialized.connect(play)
 	Matchmaking.left_session.connect(go_home)
 
 
@@ -46,11 +44,11 @@ func spawn_player(player_id : int):
 	# TODO: this is where you would setup player cosmetics or something
 	var player_harness : PlayerHarness = Matchmaking.player_harnesses[player_id]
 	player_harness.guy = new_guy
-	if player_harness == LocalInterface.local_harness:
+	if player_harness == LocalInterface.harness:
 		LocalInterface.camera.target_guy = new_guy
-	map.add_child(new_guy)
+	Matchmaking.add_child(new_guy)
 	new_guy.global_position = map.get_spawn_point()
-	print("spawned %s on %s" % [player_id, multiplayer.get_unique_id()])
+	#print("spawned %s on %s" % [player_id, multiplayer.get_unique_id()])
 
 
 func despawn_player(player_guy : Guy):
@@ -58,19 +56,23 @@ func despawn_player(player_guy : Guy):
 		player_guy.queue_free()
 
 
-func start_playing() -> void:
+
+func play() -> void:
 	var new_duel_map = duel_prefab.instantiate() as Map
 	switch_scene(new_duel_map, new_duel_map.build.bind(Matchmaking.session_seed))
 	var load_result : Signal = await interrupt([loaded, load_failed])
-	if load_result == loaded:
-		#create guys for each harness in matchmaking
-		#use current map to apply spawn strategy	
+	
+	if not load_result == loaded:
+		#TODO: figure out what to do to deconstruct
+		return
+		
+	if multiplayer.is_server():
 		for player_id in Matchmaking.player_harnesses.keys():
 			spawn_player(player_id)
-	if not Matchmaking.player_joined.is_connected(spawn_player):
-		Matchmaking.player_joined.connect(spawn_player)
-	if not Matchmaking.player_left.is_connected(despawn_player):
-		Matchmaking.player_left.connect(despawn_player)
+		if not Matchmaking.player_joined.is_connected(spawn_player):
+			Matchmaking.player_joined.connect(spawn_player)
+		if not Matchmaking.player_left.is_connected(despawn_player):
+			Matchmaking.player_left.connect(despawn_player)
 
 
 func go_home() -> void:

@@ -5,7 +5,7 @@ Maintains player hanresses and manages underlying method of connecting players.
 
 signal player_joined(player_id)
 signal player_left(player_id)
-signal created_session()
+#signal created_session()
 signal joined_session()
 signal left_session()
 signal session_initialized() 
@@ -15,17 +15,12 @@ var session_seed : int
 
 @onready var harness_prefab := preload("res://Scenes/PlayerHarness/PlayerHarness.tscn")
 
+
 func _ready():
 	multiplayer.peer_connected.connect(_on_multiplayer_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_multiplayer_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_multiplayer_connected_to_server)
 	multiplayer.server_disconnected.connect(_on_multiplayer_server_disconnected)
-
-
-func _process(delta):
-	for peer_id in player_harnesses.keys():
-		var authority = player_harnesses[peer_id].get_multiplayer_authority()
-		print("%s -> %s : %s" % [multiplayer.get_unique_id(), peer_id, authority])
 
 
 func start_private_session():
@@ -35,7 +30,9 @@ func start_private_session():
 	var error := network_enet.host_p2p()
 	if not error:
 		initialize_session(randi())
-		created_session.emit()
+		joined_session.emit()
+	else:
+		leave_session()
 
 
 func join_private_session():
@@ -70,7 +67,7 @@ func find_public_session():
 		var error := await network_steam.host_p2p(game_data)
 		if error == OK:
 			initialize_session(randi())
-			created_session.emit()
+			joined_session.emit()
 	else:
 		network_steam.join_p2p(candidate_lobby_ids.pick_random())		
 	return
@@ -85,23 +82,22 @@ func leave_session():
 	left_session.emit()
 
 
-
 func initialize_player(peer_id : int):
 	var new_harness : PlayerHarness = harness_prefab.instantiate()
 	new_harness.name = "Harness_%s" % peer_id
 	new_harness.set_multiplayer_authority(peer_id)
 	add_child(new_harness)
 	if peer_id == multiplayer.get_unique_id():
-		LocalInterface.local_harness = new_harness
+		LocalInterface.harness = new_harness
 	player_harnesses[peer_id] = new_harness
 	return new_harness
 
 
 func remove_player(peer_id : int):
-	#assert(peer_id != multiplayer.multiplayer_peer.get_unique_id())
-	if peer_id == multiplayer.get_unique_id():
-		LocalInterface.local_harness = null
-	player_harnesses[peer_id].queue_free()
+	var harness := player_harnesses[peer_id]
+	if harness == LocalInterface.harness:
+		LocalInterface.harness = null
+	harness.queue_free()
 	player_harnesses.erase(peer_id)
 	return
 

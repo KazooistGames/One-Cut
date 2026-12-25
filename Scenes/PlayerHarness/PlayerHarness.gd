@@ -30,7 +30,8 @@ var just_released_mask: int = 0
 
 func _physics_process(_delta: float) -> void:
 	if guy:
-		guy.set_multiplayer_authority(get_multiplayer_authority())
+		#var my_authority = get_multiplayer_authority()
+		#guy.set_multiplayer_authority(my_authority)
 		_apply_guy_inputs()
 		
 func _apply_guy_inputs() -> void:

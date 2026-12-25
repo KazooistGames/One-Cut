@@ -5,7 +5,7 @@ Connects the local player's harness to their actual physical inputs.
 Responsible for handling physical inputs and physical outputs.
 '''
 
-#TODO: use local_harness to hookup camera to guy
+#TODO: use harness to hookup camera to guy
 
 const clear_color : Color = Color(Color.BLACK, 0.0)
 
@@ -14,7 +14,7 @@ signal faded_out
 
 
 var curtain_tween : Tween
-var local_harness : PlayerHarness
+var harness : PlayerHarness
 
 @onready var menu : MarginContainer = $Menu
 @onready var camera : GameplayCamera = $Camera
@@ -33,10 +33,13 @@ func _input(event: InputEvent) -> void:
 		toggle_menu()
 		return
 
-	if local_harness:
-		assert(local_harness.is_multiplayer_authority())	
+	if harness != null:
+		if not OneCut.is_loading():
+			# prevent weird
+			assert(harness.is_multiplayer_authority())	
+			# shouldnt be an issue, but it is
 		if menu.visible:
-			local_harness.held_mask = 0
+			harness.held_mask = 0
 			return
 
 		# Ignore mouse motion / non-action events immediately
@@ -46,10 +49,10 @@ func _input(event: InputEvent) -> void:
 		for action_name in PlayerHarness.Action.keys():
 			var flag: int = PlayerHarness.Action[action_name]
 			if event.is_action_pressed(action_name, false, true):
-				local_harness.held_mask |= flag
+				harness.held_mask |= flag
 				break
 			elif event.is_action_released(action_name, true):
-				local_harness.held_mask &= ~flag
+				harness.held_mask &= ~flag
 				break
 
 

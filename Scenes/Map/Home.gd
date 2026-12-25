@@ -37,6 +37,6 @@ func build(map_seed : int):
 	built.emit()
 	@warning_ignore("integer_division")
 	home_guy.position = MAP_SIZE * Cell.SIZE / 2 * Vector2i(1, -1)
-	LocalInterface.local_harness = home_harness
+	LocalInterface.harness = home_harness
 
 	

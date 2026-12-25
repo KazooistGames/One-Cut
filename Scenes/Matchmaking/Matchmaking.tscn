@@ -4,3 +4,7 @@
 
 [node name="Matchmaking" type="Node" unique_id=1644415479]
 script = ExtResource("1_cd3so")
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=2059446924]
+_spawnable_scenes = PackedStringArray("uid://db5fff6v2i5p7")
+spawn_path = NodePath("..")

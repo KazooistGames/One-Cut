@@ -1,8 +1,8 @@
+MultiplayerSpawner
 MultiplayerSynchronizer
 Node
 MarginContainer
 Guy
-MultiplayerSpawner
 ColorRect
 CollisionShape2D
 StaticBody2D
