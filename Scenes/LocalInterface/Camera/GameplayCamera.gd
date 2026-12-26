@@ -136,7 +136,7 @@ func assert_render_resolution():
 			
 	elif OneCut.is_home():
 		# fixed camera that renders exactly the entire hub
-		var true_map_size = active_scene.root_chunk.actual_size * Cell.SIZE
+		var true_map_size = active_scene.map.root_chunk.actual_size * Cell.SIZE
 		get_window().content_scale_size = true_map_size
 		fixed_spot = true_map_size / 2
 		fixed = true

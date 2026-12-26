@@ -22,7 +22,7 @@ var harness : PlayerHarness
 
 
 func _ready():
-	fade_in(3)
+	fade_in(1.5)
 
 func _input(event: InputEvent) -> void:
 	if OneCut.at_title() and not OneCut.is_loading():
@@ -54,7 +54,7 @@ func _input(event: InputEvent) -> void:
 			elif event.is_action_released(action_name, true):
 				harness.held_mask &= ~flag
 				break
-
+			
 
 func fade_in(period : float = 0.75):
 	if curtain_tween:
@@ -99,11 +99,9 @@ func _on_quit_pressed() -> void:
 	else: 
 		OneCut.quit()
 
-
 func _on_host_pressed() -> void:
 	toggle_menu(false)
 	Matchmaking.start_private_session()
-
 
 func _on_join_pressed() -> void:
 	toggle_menu(false)

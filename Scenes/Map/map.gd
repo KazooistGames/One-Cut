@@ -18,26 +18,21 @@ func _ready() -> void:
 	add_child(chunk_box)
 
 
-func build(seed : int):
+func build(map_seed : int):
 	reset.emit()
 	rng = RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = map_seed
 	for chunk : Chunk in all_chunks.values():
 			chunk.queue_free()
 			all_chunks.erase(all_chunks.find_key(chunk))
 			
-	builder_function.call(self)
+	if builder_function.is_valid():
+		await builder_function.call()
 	
 	root_chunk.tile_over()
 	await root_chunk.tiled
 	built.emit()
 
-
-func get_spawn_point() -> Vector2i:
-	#TODO: create a proper spawning system
-	@warning_ignore("integer_division")
-	return (root_chunk.actual_size * Cell.SIZE / 2) * Vector2i(1, -1)
-	
 
 func chunk_spawn(chunk_coordinates : Vector2i, chunk_size : Vector2i, coordinate_offset := Vector2i.ZERO, cell_templates := Cell.Default_Templates) -> Chunk:
 	var new_chunk : Chunk = chunk_prefab.instantiate()

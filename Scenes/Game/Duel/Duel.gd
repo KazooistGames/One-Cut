@@ -1,16 +1,9 @@
-class_name Duel extends Game
+extends Game
 
-'''
-'''
-
-func _ready():
-	character_spawner.spawn_function = spawn_character
-	map.builder_function = _duel_builder
-	
+#TODO: create business logic for gamemode spawning
 
 
-
-func _duel_builder(map : Map):
+func map_builder():
 	# cannot rely on global rng since this is a coroutine			
 	map.root_chunk = map.chunk_spawn(Vector2i.ZERO, Chunk.DEFAULT_SIZE )	
 	map.root_chunk.generate(map.rng.randi())

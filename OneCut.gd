@@ -31,52 +31,48 @@ func _ready():
 	active_scene = get_tree().current_scene
 	target_scene = active_scene
 	get_window().content_scale_size = GAMEPLAY_RESOLUTION
-	Matchmaking.session_initialized.connect(enter_game)
+	Matchmaking.session_initialized.connect(enter_duel)
 	Matchmaking.left_session.connect(go_home)
-
-
-func spawn_player(player_id : int):
-	var game = active_scene as Game
-	# TODO: this is where you would setup player cosmetics or something
-	var harness : PlayerHarness = Matchmaking.player_harnesses[player_id]
-	var character : Guy = game.character_spawner.spawn({'character_id': player_id})
-	harness.guy = character
-	if harness == LocalInterface.harness:
-		LocalInterface.camera.target_guy = character
 	
-
-func despawn_player(player_id : int):
-	if is_multiplayer_authority():
-		var game = active_scene as Game
-		game.despawn_character(player_id)
-	print("%s: despawned %s" % [multiplayer.get_unique_id(), player_id])
-
-
-func enter_game() -> void:
-	var new_game = duel_prefab.instantiate() as Game
-	switch_scene(new_game, new_game.play.bind(Matchmaking.session_seed))
+	
+func enter_duel() -> void:
+	var new_duel = duel_prefab.instantiate() as Game
+	switch_scene(new_duel, new_duel.play.bind(Matchmaking.session_seed))
+	
 	var load_result : Signal = await interrupt([loaded, load_failed])
-	
 	if not load_result == loaded:
 		#TODO: figure out how to deconstruct if we fail.
 		return
-		
+	
+	for id in Matchmaking.peers.keys():
+		add_player_to_game(id)
+	
 	if multiplayer.is_server():
-		if not Matchmaking.player_joined.is_connected(spawn_player):
-			Matchmaking.player_joined.connect(spawn_player)
-		if not Matchmaking.player_left.is_connected(despawn_player):
-			Matchmaking.player_left.connect(despawn_player)
+		if not Matchmaking.player_joined.is_connected(add_player_to_game):
+			Matchmaking.player_joined.connect(add_player_to_game)
+		if not Matchmaking.player_left.is_connected(remove_player_from_game):
+			Matchmaking.player_left.connect(remove_player_from_game)
 
 
 func go_home() -> void:
 	if is_home():
+		push_warning("Already home!")
 		return
-	var new_home = hub_prefab.instantiate() as Map
-	switch_scene(new_home, new_home.build.bind(randi()))
-	if Matchmaking.player_joined.is_connected(spawn_player):
-		Matchmaking.player_joined.disconnect(spawn_player)
-	if Matchmaking.player_left.is_connected(despawn_player):
-		Matchmaking.player_left.disconnect(despawn_player)
+	var new_home = hub_prefab.instantiate() as Game
+	switch_scene(new_home, new_home.play.bind(randi()))
+	
+	var load_result : Signal = await interrupt([loaded, load_failed])
+	if not load_result == loaded:
+		#TODO: figure out how to deconstruct if we fail.
+		return
+	
+	#Matchmaking.add_harness({"peer_id": 1, "session_seed": randi()})
+	#add_player_to_game(1)
+	
+	if Matchmaking.player_joined.is_connected(add_player_to_game):
+		Matchmaking.player_joined.disconnect(add_player_to_game)
+	if Matchmaking.player_left.is_connected(remove_player_from_game):
+		Matchmaking.player_left.disconnect(remove_player_from_game)
 
 
 func quit() -> void:
@@ -85,9 +81,26 @@ func quit() -> void:
 	get_tree().quit()
 
 
+func add_player_to_game(player_id : int):
+	var game = active_scene as Game
+	# TODO: this is where you would setup player cosmetics or something
+	var harness : PlayerHarness = Matchmaking.peers[player_id]
+	var guy : Guy = game.spawner.spawn({'id': player_id})
+	harness.path_to_guy = guy.get_path()
+	if harness == LocalInterface.harness:
+		LocalInterface.camera.target_guy = guy
+	
+
+func remove_player_from_game(player_id : int):
+	if is_multiplayer_authority():
+		var game = active_scene as Game
+		game.despawn_character(player_id)
+	print("%s: despawned %s" % [multiplayer.get_unique_id(), player_id])
+
+
 func at_title() -> bool:
 	if active_scene == null: return false
-	return not active_scene is Map
+	return not active_scene is Game
 	
 func is_home() -> bool:
 	if active_scene == null: return false
@@ -115,7 +128,7 @@ func switch_scene(new_scene : Node, callback : Callable = Callable()) -> bool:
 	loading.emit()
 	active_scene.queue_free()
 	add_child(target_scene)
-
+	await get_tree().process_frame
 	#TODO: convert this into a callback system somehow
 	if callback.is_valid(): # custom business logic for our map generation
 		await callback.call()

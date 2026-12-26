@@ -1,22 +1,23 @@
-class_name Hub extends Game
+extends Game
 
 const MAP_SIZE := Vector2i(12, 5)
+	
 
-@onready var home_guy : Guy = $Swordsman
-@onready var home_harness : PlayerHarness = $PlayerHarness
+func play(game_seed: int):
+	await super(game_seed)	
+	
+	var hub_harness = load("res://Scenes/PlayerHarness/PlayerHarness.tscn").instantiate() as PlayerHarness
+	add_child(hub_harness)
+	LocalInterface.harness = hub_harness
+	
+	var hub_guy = load("res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn").instantiate() as Guy
+	add_child(hub_guy)
+	hub_guy.position = get_spawn_point(null)
+	hub_harness.path_to_guy = hub_guy.get_path()
+	LocalInterface.camera.target_guy = hub_guy
+	
 
-func _ready():
-	map.built.connect(setup_guy)
-	map.builder_function = _home_builder
-
-
-func setup_guy():
-	@warning_ignore("integer_division")
-	home_guy.position = MAP_SIZE * Cell.SIZE / 2 * Vector2i(1, -1)
-	LocalInterface.harness = home_harness
-
-
-func _home_builder(map : Map):
+func map_builder():
 	map.root_chunk = map.chunk_spawn(Vector2i.ZERO,  MAP_SIZE)	
 	
 	map.root_chunk.generate(map.rng.randi())
@@ -34,6 +35,7 @@ func _home_builder(map : Map):
 	sky_array.fill(Cell.Sky_Templates.pick_random())
 	map.root_chunk.fill(sky_array, Vector2i.ZERO, Vector2i.RIGHT)
 	
+	print(global_position)
 
 
 
