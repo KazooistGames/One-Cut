@@ -4,9 +4,7 @@ var all_chunks : Dictionary[Vector2i, Chunk] = {}
 var chunk_box : Node2D
 var root_chunk : Chunk
 
-## Called by build, injects 'self' as only Map parameter
-var builder_function : Callable
-var rng : RandomNumberGenerator
+
 
 signal built
 signal reset
@@ -17,21 +15,6 @@ func _ready() -> void:
 	chunk_box = Node2D.new()
 	add_child(chunk_box)
 
-
-func build(map_seed : int):
-	reset.emit()
-	rng = RandomNumberGenerator.new()
-	rng.seed = map_seed
-	for chunk : Chunk in all_chunks.values():
-			chunk.queue_free()
-			all_chunks.erase(all_chunks.find_key(chunk))
-			
-	if builder_function.is_valid():
-		await builder_function.call()
-	
-	root_chunk.tile_over()
-	await root_chunk.tiled
-	built.emit()
 
 
 func chunk_spawn(chunk_coordinates : Vector2i, chunk_size : Vector2i, coordinate_offset := Vector2i.ZERO, cell_templates := Cell.Default_Templates) -> Chunk:
@@ -85,4 +68,10 @@ func chunk_absorb(target : Chunk, victim : Chunk):
 	victim.queue_free()
 	all_chunks.erase(vore_chunk_coord)
 	return
+
+
+func teardown():
+	for chunk : Chunk in all_chunks.values():
+		chunk.queue_free()
+		all_chunks.erase(all_chunks.find_key(chunk))
 		

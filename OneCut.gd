@@ -36,7 +36,7 @@ func _ready():
 	
 	
 func enter_duel() -> void:
-	var new_duel = duel_prefab.instantiate() as Game
+	var new_duel : DuelWorld = DuelWorld.new()
 	switch_scene(new_duel, new_duel.play.bind(Matchmaking.session_seed))
 	
 	var load_result : Signal = await interrupt([loaded, load_failed])
@@ -58,7 +58,7 @@ func go_home() -> void:
 	if is_home():
 		push_warning("Already home!")
 		return
-	var new_home = hub_prefab.instantiate() as Game
+	var new_home : HubWorld = HubWorld.new()
 	switch_scene(new_home, new_home.play.bind(randi()))
 	
 	var load_result : Signal = await interrupt([loaded, load_failed])
@@ -104,14 +104,15 @@ func at_title() -> bool:
 	
 func is_home() -> bool:
 	if active_scene == null: return false
-	return active_scene.scene_file_path == hub_prefab.resource_path
+	return active_scene is HubWorld
 
 func is_loading() -> bool:
+	if active_scene == null: return true
 	return active_scene != target_scene
 
 func is_playing() -> bool:
 	if active_scene == null: return false
-	return not(at_title() or is_home() or is_loading())
+	return active_scene is DuelWorld
 
 	
 func switch_scene(new_scene : Node, callback : Callable = Callable()) -> bool:

@@ -29,7 +29,7 @@ var just_released_mask: int = 0
 @onready var synchronizer : MultiplayerSynchronizer = $MultiplayerSynchronizer
 
 func _physics_process(_delta: float) -> void:
-	var guy = get_node(path_to_guy)
+	var guy = get_node_or_null(path_to_guy)
 	if guy:
 		#print(held_mask)
 		# Detect edges across all buttons at once

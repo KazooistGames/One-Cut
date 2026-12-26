@@ -1,4 +1,4 @@
-extends Game
+class_name HubWorld extends Game
 
 const MAP_SIZE := Vector2i(12, 5)
 	

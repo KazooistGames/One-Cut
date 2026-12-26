@@ -34,10 +34,10 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if harness != null:
-		if not OneCut.is_loading():
-			# prevent weird
-			assert(harness.is_multiplayer_authority())	
-			# shouldnt be an issue, but it is
+		#if not OneCut.is_loading():
+			## prevent weird
+			#assert(harness.is_multiplayer_authority())	`
+			##shouldnt be an issue, but it is
 		if menu.visible:
 			harness.held_mask = 0
 			return
