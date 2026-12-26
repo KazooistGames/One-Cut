@@ -4,6 +4,10 @@ var all_chunks : Dictionary[Vector2i, Chunk] = {}
 var chunk_box : Node2D
 var root_chunk : Chunk
 
+## Called by build, injects 'self' as only Map parameter
+var builder_function : Callable
+var rng : RandomNumberGenerator
+
 signal built
 signal reset
 	
@@ -14,17 +18,16 @@ func _ready() -> void:
 	add_child(chunk_box)
 
 
-func build(map_seed : int):
+func build(seed : int):
 	reset.emit()
-	var rng = RandomNumberGenerator.new()
-	rng.seed = map_seed
+	rng = RandomNumberGenerator.new()
+	rng.seed = seed
 	for chunk : Chunk in all_chunks.values():
 			chunk.queue_free()
 			all_chunks.erase(all_chunks.find_key(chunk))
 			
-	root_chunk = chunk_spawn(Vector2i.ZERO, Vector2i(12, 4) )	
-	root_chunk.generate(rng.randi())
-	await root_chunk.generated
+	builder_function.call(self)
+	
 	root_chunk.tile_over()
 	await root_chunk.tiled
 	built.emit()

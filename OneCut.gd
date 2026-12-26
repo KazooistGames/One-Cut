@@ -6,7 +6,6 @@ Core module. Primary game session lifecycle lives here.
  
 #TODO: map/scene management based on matchmaking lifecycle signals
 
-
 const GAMEPLAY_RESOLUTION := Vector2i(480, 270)
 const MAX_PLAYERS := 2
 
@@ -24,51 +23,45 @@ enum LAYER{
 var active_scene : Node = null
 var target_scene : Node = null
 
-@onready var guy_prefab := preload("res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn")
-@onready var home_prefab := preload("res://Scenes/Map/HOME.tscn")
-@onready var duel_prefab :=  preload("res://Scenes/Map/Duel.tscn")
+@onready var hub_prefab := preload("res://Scenes/Game/Hub/Hub.tscn")
+@onready var duel_prefab :=  preload("res://Scenes/Game/Duel/Duel.tscn")
 
 
 func _ready():
 	active_scene = get_tree().current_scene
 	target_scene = active_scene
 	get_window().content_scale_size = GAMEPLAY_RESOLUTION
-	Matchmaking.session_initialized.connect(play)
+	Matchmaking.session_initialized.connect(enter_game)
 	Matchmaking.left_session.connect(go_home)
 
 
 func spawn_player(player_id : int):
-	var map = active_scene as Map
-	var new_guy = guy_prefab.instantiate()
-	new_guy.name = "Guy_%s" % player_id
+	var game = active_scene as Game
 	# TODO: this is where you would setup player cosmetics or something
-	var player_harness : PlayerHarness = Matchmaking.player_harnesses[player_id]
-	player_harness.guy = new_guy
-	if player_harness == LocalInterface.harness:
-		LocalInterface.camera.target_guy = new_guy
-	Matchmaking.add_child(new_guy)
-	new_guy.global_position = map.get_spawn_point()
-	#print("spawned %s on %s" % [player_id, multiplayer.get_unique_id()])
+	var harness : PlayerHarness = Matchmaking.player_harnesses[player_id]
+	var character : Guy = game.character_spawner.spawn({'character_id': player_id})
+	harness.guy = character
+	if harness == LocalInterface.harness:
+		LocalInterface.camera.target_guy = character
+	
+
+func despawn_player(player_id : int):
+	if is_multiplayer_authority():
+		var game = active_scene as Game
+		game.despawn_character(player_id)
+	print("%s: despawned %s" % [multiplayer.get_unique_id(), player_id])
 
 
-func despawn_player(player_guy : Guy):
-	if player_guy:
-		player_guy.queue_free()
-
-
-
-func play() -> void:
-	var new_duel_map = duel_prefab.instantiate() as Map
-	switch_scene(new_duel_map, new_duel_map.build.bind(Matchmaking.session_seed))
+func enter_game() -> void:
+	var new_game = duel_prefab.instantiate() as Game
+	switch_scene(new_game, new_game.play.bind(Matchmaking.session_seed))
 	var load_result : Signal = await interrupt([loaded, load_failed])
 	
 	if not load_result == loaded:
-		#TODO: figure out what to do to deconstruct
+		#TODO: figure out how to deconstruct if we fail.
 		return
 		
 	if multiplayer.is_server():
-		for player_id in Matchmaking.player_harnesses.keys():
-			spawn_player(player_id)
 		if not Matchmaking.player_joined.is_connected(spawn_player):
 			Matchmaking.player_joined.connect(spawn_player)
 		if not Matchmaking.player_left.is_connected(despawn_player):
@@ -78,7 +71,7 @@ func play() -> void:
 func go_home() -> void:
 	if is_home():
 		return
-	var new_home = home_prefab.instantiate() as Map
+	var new_home = hub_prefab.instantiate() as Map
 	switch_scene(new_home, new_home.build.bind(randi()))
 	if Matchmaking.player_joined.is_connected(spawn_player):
 		Matchmaking.player_joined.disconnect(spawn_player)
@@ -98,7 +91,7 @@ func at_title() -> bool:
 	
 func is_home() -> bool:
 	if active_scene == null: return false
-	return active_scene.scene_file_path == home_prefab.resource_path
+	return active_scene.scene_file_path == hub_prefab.resource_path
 
 func is_loading() -> bool:
 	return active_scene != target_scene
@@ -109,6 +102,7 @@ func is_playing() -> bool:
 
 	
 func switch_scene(new_scene : Node, callback : Callable = Callable()) -> bool:
+	#TODO: allow concurrent calls to coalesce
 	assert(new_scene != null)
 	assert(active_scene != null)
 	

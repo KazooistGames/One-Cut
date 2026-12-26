@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://curvwwty1rug6"]
-
-[ext_resource type="Script" uid="uid://ikss1soyyns8" path="res://Scenes/Map/Duel.gd" id="1_umi7p"]
-
-[node name="Duel" type="Node2D" unique_id=286121016]
-script = ExtResource("1_umi7p")

@@ -88,7 +88,7 @@ func toggle_menu(value = null):
 		assert(value is bool)
 		menu.visible = value
 		
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE if menu.visible else Input.MOUSE_MODE_CAPTURED)
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE if menu.visible else Input.MOUSE_MODE_CONFINED)
 	return menu.visible
 
 
