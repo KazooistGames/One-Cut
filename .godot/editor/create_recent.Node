@@ -1,6 +1,7 @@
-MultiplayerSpawner
 MultiplayerSynchronizer
+MultiplayerSpawner
 Node
+Map
 MarginContainer
 Guy
 ColorRect
@@ -11,4 +12,3 @@ Control
 Chunk
 Area2D
 CanvasLayer
-Sprite2D

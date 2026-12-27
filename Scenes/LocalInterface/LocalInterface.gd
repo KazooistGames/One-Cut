@@ -95,16 +95,16 @@ func toggle_menu(value = null):
 func _on_quit_pressed() -> void:
 	toggle_menu(false)
 	if OneCut.is_playing():
-		Matchmaking.leave_session()
+		Session.leave_session()
 	else: 
 		OneCut.quit()
 
 func _on_host_pressed() -> void:
 	toggle_menu(false)
-	Matchmaking.start_private_session()
+	Session.start_private_session()
 
 func _on_join_pressed() -> void:
 	toggle_menu(false)
-	Matchmaking.join_private_session()		
+	Session.join_private_session()		
 	
 	

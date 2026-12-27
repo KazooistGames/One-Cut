@@ -3,21 +3,17 @@ class_name DuelWorld extends Game
 #TODO: create business logic for gamemode spawning
 
 
-func map_builder():
-	# cannot rely on global rng since this is a coroutine			
-	map.root_chunk = map.chunk_spawn(Vector2i.ZERO, Chunk.DEFAULT_SIZE )	
-	map.root_chunk.generate(map.rng.randi())
+func map_builder(map_seed : int, map : Map):
+	# cannot rely on global rng since this is a coroutine	
+	var rng = RandomNumberGenerator.new()
+	rng.seed = map_seed		
+	await map.chunk_spawn(Vector2i.ZERO, Chunk.DEFAULT_SIZE, rng.randi())	
 	#update_viewport_container_bounds()
 	
 	await map.root_chunk.generated
-	var left = map.chunk_extrude(Vector2i.ZERO, Vector2i.LEFT)
-	var right = map.chunk_extrude(Vector2i.ZERO, Vector2i.RIGHT)
+	await map.chunk_extrude(Vector2i.ZERO, Vector2i.LEFT, rng.randi())
+	await map.chunk_extrude(Vector2i.ZERO, Vector2i.RIGHT, rng.randi())
 
-	left.generate(map.rng.randi())
-	await left.generated 
-
-	right.generate(map.rng.randi())
-	await right.generated  
 	
 	# FINAL COLLAPSE INTO ONE GRID/CHUNK
 	var temp_chunk_iterator : Array[Chunk] = map.all_chunks.values().duplicate()

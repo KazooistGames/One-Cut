@@ -1,24 +1,26 @@
 extends Node
 '''
-Maintains player hanresses and manages underlying method of connecting players.
+Manages player connectivity lifecycle and session data
 '''
 
 signal player_joined(peer_id)
 signal player_left(peer_id)
 
-signal created_session()
-signal joined_session()
-signal left_session()
+signal started_new()
+signal joined_existing()
+signal left()
 
-signal session_initialized() 
+signal initialized() 
+
+## TODO: make this carry player and game information as needed
+var session_data : Dictionary[String, String] = {}
 
 ## PlayerHarness assigned to each multiplayer peer_id
-var peers : Dictionary[int, PlayerHarness] = {}
-var session_seed : int
+var players : Dictionary[int, PlayerHarness] = {}
 
 @onready var harness_prefab := preload("res://Scenes/PlayerHarness/PlayerHarness.tscn")
 
-## Spawns Playerpeers
+## Spawns Playerplayers
 @onready var spawner : MultiplayerSpawner = $MultiplayerSpawner
 
 func _ready():
@@ -30,37 +32,52 @@ func _ready():
 	spawner.despawned.connect(remove_harness)
 	
 	
-func start_private_session():
-	for harness:PlayerHarness in peers.values():
+func start_local():
+	leave()
+	multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()	
+	spawner.spawn({'peer_id' = 1,'session_seed' = randi()})
+		
+		
+func start_private():
+	leave()
+	for harness:PlayerHarness in players.values():
 		harness.queue_free()
-	peers.clear()
-	var error := network_enet.host_p2p()
+	players.clear()
+	var error : Error = network_enet.host_p2p()
 	if not error:
 		spawner.spawn({'peer_id' = 1,'session_seed' = randi()})
-		created_session.emit()
+		started_new.emit()
 	else:
-		leave_session()
+		leave()
 
 
-func join_private_session():
-	for harness:PlayerHarness in peers.values():
+func join_private():
+	for harness:PlayerHarness in players.values():
 		harness.queue_free()
-	peers.clear()
+	players.clear()
 	var host_ip = '127.0.0.1'
 	#TODO: launch UI interaction to get IP address
-	var error := network_enet.join_p2p(host_ip)
+	var error : Error = network_enet.join_p2p(host_ip)
 	#TODO : what do we do if client fails to join?
 	if error == OK:
-		joined_session.emit()
+		joined_existing.emit()
 
 
-func find_public_session():
+func start_public():
+	var error : Error = await network_steam.host_p2p(session_data)
+	if error == OK:
+		spawner.spawn({'peer_id' = 1,'session_seed' = randi()})
+		started_new.emit()
+
+
+func find_public():
 	'''
 	Finds the best valid lobby to join or creates one
 	'''
-	for harness:PlayerHarness in peers.values():
+	for harness:PlayerHarness in players.values():
 		harness.queue_free()
-	peers.clear()
+	players.clear()
 	network_steam.list_lobbies()
 	var lobbies = await Steam.lobby_match_list
 	var candidate_lobby_ids = []
@@ -69,54 +86,47 @@ func find_public_session():
 		var lobby_status = Steam.getLobbyData(lobby_id, 'status')
 		if lobby_status == 'open':
 			candidate_lobby_ids.append(lobby_id)
-	var game_data : Dictionary[String, String] = {}
-	if candidate_lobby_ids.is_empty():
-		var error := await network_steam.host_p2p(game_data)
-		if error == OK:
-			spawner.spawn({'peer_id' = 1,'session_seed' = randi()})
-			created_session.emit()
+	if not candidate_lobby_ids.is_empty():
+		start_public()
 	else:
 		network_steam.join_p2p(candidate_lobby_ids.pick_random())		
 	return
 
 
-func leave_session():
+func leave():
 	# MultiplayerSpawner should handle despawn automatically on disconnect
 	LocalInterface.harness = null
 	network_enet.teardown_p2p()
 	network_steam.teardown_p2p()
-	for harness:PlayerHarness in peers.values():
+	for harness:PlayerHarness in players.values():
 		harness.queue_free()
-	peers.clear()
-	left_session.emit()
+	players.clear()
+	left.emit()
 
 
 func _on_multiplayer_peer_connected(peer_id):
 	print("%s: gained connection from %s" % [peer_id, multiplayer.get_unique_id()])
 	if multiplayer.is_server():
-		spawner.spawn({'peer_id' = peer_id,'session_seed' = session_seed})
+		spawner.spawn({'peer_id' = peer_id})
 
 
 func _on_multiplayer_peer_disconnected(peer_id):
 	print("%s: lost connection to %s" % [multiplayer.get_unique_id(), peer_id])
 	if multiplayer.is_server():
-		peers[peer_id].queue_free()
-		player_left.emit()
+		players[peer_id].queue_free()
+		player_left.emit(peer_id)
 		
 func _on_multiplayer_connected_to_server():
 	#TODO: introduce self to server
 	return
 
 func _on_multiplayer_server_disconnected():
-	leave_session()
+	leave()
 	
 
 func add_harness(data) -> PlayerHarness:
 	#asserts the servers record of the current session state
 	var new_seed = data['session_seed']
-	print("seed %s on %s" % [new_seed, multiplayer.get_unique_id()])
-	session_seed = new_seed
-	session_initialized.emit()
 	#builds player harness
 	var new_harness : PlayerHarness = harness_prefab.instantiate()
 	var peer_id = data['peer_id']
@@ -124,14 +134,14 @@ func add_harness(data) -> PlayerHarness:
 	new_harness.set_multiplayer_authority(peer_id)
 	if peer_id == multiplayer.get_unique_id():
 		LocalInterface.harness = new_harness
-	peers[peer_id] = new_harness
+	players[peer_id] = new_harness
 	player_joined.emit(peer_id)
 	return new_harness
 
 
 func remove_harness(peer_id : int):
-	var harness := peers[peer_id]
-	peers.erase(peer_id)
+	var harness := players[peer_id]
+	players.erase(peer_id)
 	if not is_instance_valid(harness):
 		return
 	elif harness == LocalInterface.harness:

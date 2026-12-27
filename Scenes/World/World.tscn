@@ -1,6 +1,12 @@
 [gd_scene format=3 uid="uid://b6ef7axqwqd6v"]
 
+[ext_resource type="Script" uid="uid://bj1ksox6fow7o" path="res://Scenes/Map/map.gd" id="1_0nbjp"]
+
 [node name="World" type="Node2D" unique_id=822126777]
+
+[node name="Map" type="Node2D" parent="." unique_id=222370830]
+script = ExtResource("1_0nbjp")
+metadata/_custom_type_script = "uid://bj1ksox6fow7o"
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=548714169]
 _spawnable_scenes = PackedStringArray("uid://db5fff6v2i5p7")

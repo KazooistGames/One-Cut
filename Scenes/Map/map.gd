@@ -1,77 +1,120 @@
 class_name Map extends Node2D
 
+'''
+Provides chunk generation API 
+'''
+var edits := {} # chunk coords -> {cell coord: template index}
+var chunk_size := Vector2i(4, 3)
 var all_chunks : Dictionary[Vector2i, Chunk] = {}
 var chunk_box : Node2D
-var root_chunk : Chunk
 
+var spawner : MultiplayerSpawner
 
-
-signal built
-signal reset
-	
 @onready var chunk_prefab := preload("res://Scenes/Map/Chunk/chunk.tscn")
 
 func _ready() -> void:
 	chunk_box = Node2D.new()
+	chunk_box.name = "ChunkBox" # names must match on all peers
 	add_child(chunk_box)
+	spawner = MultiplayerSpawner.new()
+	spawner.name = "ChunkSpawner"
+	spawner.spawn_function = spawn_chunk
+	add_child(spawner)
+	spawner.spawn_path = spawner.get_path_to(chunk_box)
+	multiplayer.peer_connected.connect(_on_peer_connected)
 
 
 
-func chunk_spawn(chunk_coordinates : Vector2i, chunk_size : Vector2i, coordinate_offset := Vector2i.ZERO, cell_templates := Cell.Default_Templates) -> Chunk:
-	var new_chunk : Chunk = chunk_prefab.instantiate()
-	chunk_box.add_child(new_chunk)
-	new_chunk.cell_templates = cell_templates
-	new_chunk.initialize(chunk_size, coordinate_offset)	
-	new_chunk.position = chunk_coordinates * (chunk_size + coordinate_offset) * Cell.SIZE
-	all_chunks[chunk_coordinates] = new_chunk
-	return new_chunk
+## server side data-creation, used to seed a replicated spawn
+func create_chunk(coords : Vector2i, rng_seed : int, pins : Dictionary[Vector2i, Cell] = {}) -> void:
+	assert(multiplayer.is_server())
+	if all_chunks.has(coords):
+		return
+
+	var pin_data := {}
+	for coord in pins:
+		pin_data[coord] = Cell.Default_Templates.find(pins[coord])
+
+	spawner.spawn({
+		"coords": coords,
+		"seed": rng_seed,
+		"size": chunk_size,
+		"constraints": build_constraints(coords),
+		"pins": pin_data,
+	})
+
+
+# server only
+func extrude_chunk(origin : Vector2i, direction : Vector2i, rng_seed : int, pins : Dictionary[Vector2i, Cell] = {}) -> Vector2i:
+	assert(multiplayer.is_server())
+	assert(all_chunks.has(origin) and direction in Chunk.DIRECTIONS)
+
+	var coords := origin + direction
+	while all_chunks.has(coords):
+		coords += direction
+
+	create_chunk(coords, rng_seed, pins)
+	return coords
 	
+func spawn_chunk(data : Dictionary) -> Chunk:
+	var coords : Vector2i = data.coords
+	var chunk : Chunk = chunk_prefab.instantiate()
+	chunk_size = data.size
+	chunk.initialize(chunk_size)
+	for c in data.constraints:
+		chunk.add_virtual_constraint(c.coord, [Cell.Default_Templates[c.tile]], c.side)
+	for coord in data.pins:
+		chunk.pin_cell(coord, Cell.Default_Templates[data.pins[coord]])
+	chunk.generate(data.seed) # must be synchronous
+	chunk.position = coords * chunk_size * Cell.SIZE
 
-func chunk_extrude(origin_chunk_coords : Vector2i, direction : Vector2i, cell_templates := Cell.Default_Templates) -> Chunk:
-	assert(all_chunks.has(origin_chunk_coords))
-	assert([Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT].has(direction))
-	var base = all_chunks[origin_chunk_coords]
-	var source_border_cells : Array[Cell]
-	var seed_cell_start_coord : Vector2i
-	var seed_cell_increment : Vector2i
-	match direction:
-		Vector2i.UP:
-			source_border_cells = base.get_cell_row(base.corner_min.y)
-			seed_cell_start_coord = Vector2i(base.corner_min.x, base.corner_max.y)
-			seed_cell_increment = Vector2i(1, 0)
-		Vector2i.DOWN:
-			source_border_cells = base.get_cell_row(base.corner_max.y)
-			seed_cell_start_coord = Vector2i(base.corner_min.x, base.corner_min.y)
-			seed_cell_increment = Vector2i(1, 0)
-		Vector2i.LEFT:
-			source_border_cells = base.get_cell_column(base.corner_min.x)
-			seed_cell_start_coord = Vector2i(base.corner_max.x, base.corner_min.y)
-			seed_cell_increment = Vector2i(0, 1)
-		Vector2i.RIGHT:
-			source_border_cells = base.get_cell_column(base.corner_max.x)
-			seed_cell_start_coord = Vector2i(base.corner_min.x, base.corner_min.y)
-			seed_cell_increment = Vector2i(0, 1)
-			
-	var new_coords := origin_chunk_coords + direction		
-	var new_chunk = chunk_spawn(new_coords, base.actual_size, base.corner_min, cell_templates)	
-	new_chunk.fill(source_border_cells, seed_cell_start_coord, seed_cell_increment)	
-	return new_chunk
+	all_chunks[coords] = chunk
+	apply_edits(coords)
+	chunk.ready.connect(chunk.tile_over)
+	chunk.tree_exiting.connect(func():
+		if all_chunks.get(coords) == chunk:
+			all_chunks.erase(coords)
+			edits.erase(coords))
+	return chunk
+
+
+func clear_chunks():
+	for chunk in all_chunks.values():
+		chunk.free()
+	all_chunks.clear()
 	
 	
-func chunk_absorb(target : Chunk, victim : Chunk):
-	#var target_chunk_coord : Vector2i = all_chunks.find_key(target)
-	var vore_chunk_coord : Vector2i = all_chunks.find_key(victim)
-	@warning_ignore("integer_division")
-	var cell_coordinate_offset := Vector2i(victim.position - target.position) / Cell.SIZE
-	for coord in victim.grid_cells:
-		target.collapse_cell(coord + cell_coordinate_offset, victim.grid_cells[coord])
-	victim.queue_free()
-	all_chunks.erase(vore_chunk_coord)
-	return
+func paint(coords : Vector2i, cells : Dictionary[Vector2i, Cell]):
+	assert(multiplayer.is_server())
+	var data := {}
+	for cell_coord in cells:
+		data[cell_coord] = Cell.Default_Templates.find(cells[cell_coord])
+	apply_paint.rpc(coords, data)
+	
+@rpc("authority", "call_local", "reliable")
+func apply_paint(coords : Vector2i, data : Dictionary):
+	edits.get_or_add(coords, {}).merge(data, true)
+	if all_chunks.has(coords):
+		apply_edits(coords)
 
-
-func teardown():
-	for chunk : Chunk in all_chunks.values():
-		chunk.queue_free()
-		all_chunks.erase(all_chunks.find_key(chunk))
+func apply_edits(coords : Vector2i):
+	for cell_coord in edits.get(coords, {}):
+		all_chunks[coords].set_cell(cell_coord, Cell.Default_Templates[edits[coords][cell_coord]])
 		
+func build_constraints(coords : Vector2i) -> Array:
+	var constraints := []
+	for side in Chunk.DIRECTIONS:
+		if not all_chunks.has(coords + side):
+			continue
+		var neighbor := all_chunks[coords + side]
+		for across in neighbor.edge_coords(-side):
+			if neighbor.grid_cells.has(across):
+				var coord := across + side * (chunk_size - Vector2i.ONE)
+				var tile := Cell.Default_Templates.find(neighbor.grid_cells[across])
+				constraints.append({"coord": coord, "side": side, "tile": tile})
+	return constraints
+
+func _on_peer_connected(id : int):
+	if multiplayer.is_server():
+		for coords in edits:
+			apply_paint.rpc_id(id, coords, edits[coords])
