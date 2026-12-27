@@ -11,13 +11,12 @@ signal reset
 ## Guys assigned mapped by ID (typically player/peer_id)
 var guys : Dictionary[int, Guy] = {}
 
-## MultiplayerSpawner for characters
-var spawner : MultiplayerSpawner
-
 ## actual map we have built right now
 @onready var map : Map = $Map
 @onready var guy_prefab := preload("res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn") 
 
+## MultiplayerSpawner for characters
+@onready var spawner : MultiplayerSpawner = $MultiplayerSpawner
 
 func _ready() -> void:
 	spawner.spawned.connect(handle_guy_spawned)

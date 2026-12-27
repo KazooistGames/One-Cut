@@ -205,7 +205,7 @@ func tile_over():
 		var new_tile : Tile = tile_prefab.instantiate()
 		new_tile.apply(self, coord)
 		grid_tiles[coord] = new_tile
-		await get_tree().process_frame
+		#await get_tree().process_frame
 	tiled.emit()
 
 func toggle_tiles():

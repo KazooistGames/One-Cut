@@ -34,19 +34,25 @@ func _ready():
 	active_scene = get_tree().current_scene
 	target_scene = active_scene
 	get_window().content_scale_size = GAMEPLAY_RESOLUTION
-	Session.start_local()
 
 
 func go_home() -> void:
 	if is_home():
 		push_warning("Already home!")
 		return
-	new_game = Hub.new()
-	switch_scene(new_game, new_game.play.bind(randi()))
-	var load_result : Signal = await Kazooist.interrupt([loaded, load_failed])
-	if not load_result == loaded:
-		#TODO: figure out how to deconstruct if we fail.
-		return
+	Session.start_local()
+	LocalInterface.fade_out()
+	await LocalInterface.faded_out	
+	loading.emit()
+	World.build_map(randi())
+	
+	loaded.emit()
+	LocalInterface.fade_in()
+	
+	#var load_result : Signal = await Kazooist.interrupt([loaded, load_failed])
+	#if not load_result == loaded:
+		##TODO: figure out how to deconstruct if we fail.
+		#return
 	
 
 func quit() -> void:

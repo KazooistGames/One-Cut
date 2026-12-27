@@ -1,8 +1,10 @@
 [gd_scene format=3 uid="uid://b6ef7axqwqd6v"]
 
 [ext_resource type="Script" uid="uid://bj1ksox6fow7o" path="res://Scenes/Map/map.gd" id="1_0nbjp"]
+[ext_resource type="Script" uid="uid://bcbl68rkwa14l" path="res://Scenes/World/World.gd" id="1_xf6vi"]
 
 [node name="World" type="Node2D" unique_id=822126777]
+script = ExtResource("1_xf6vi")
 
 [node name="Map" type="Node2D" parent="." unique_id=222370830]
 script = ExtResource("1_0nbjp")

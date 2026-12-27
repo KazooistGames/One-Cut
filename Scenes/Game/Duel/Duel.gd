@@ -21,7 +21,7 @@ func map_builder(map_seed : int, map : Map):
 		if chunk != map.root_chunk:
 			map.chunk_absorb(map.root_chunk, chunk)
 			
-	var bottom_row := map.root_chunk.get_cell_row(map.root_chunk.corner_max.y)
+	var bottom_row = map.root_chunk.get_cell_row(map.root_chunk.corner_max.y)
 	if bottom_row.any(func(cell : Cell) : return cell.Tag == Cell.Biomes.underground):
 		map.root_chunk.extend(Vector2i.UP, 1, Cell.Underground_Template_Set.pick_random())
 

@@ -25,3 +25,4 @@ res://Kazooist.gd
 res://Scenes/Map/Chunk/chunk.gd
 res://Scenes/Session/network_enet.gd
 res://Scenes/Session/Session.tscn
+res://Scenes/Game/Game.tscn

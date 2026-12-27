@@ -2,10 +2,5 @@
 
 [ext_resource type="Script" uid="uid://bj1ksox6fow7o" path="res://Scenes/Map/map.gd" id="1_xtf6f"]
 
-[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_xtf6f"]
-
 [node name="Map" type="Node2D" unique_id=1918167381]
 script = ExtResource("1_xtf6f")
-
-[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1208931183]
-replication_config = SubResource("SceneReplicationConfig_xtf6f")

@@ -1,3 +1,10 @@
 [gd_scene format=3 uid="uid://8p5d4sffw46k"]
 
+[ext_resource type="Script" uid="uid://blccue3xnh51m" path="res://Scenes/Game/Game.gd" id="1_rdw05"]
+
 [node name="Game" type="Node" unique_id=35190299]
+script = ExtResource("1_rdw05")
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=1914692413]
+_spawnable_scenes = PackedStringArray("")
+spawn_path = NodePath("..")
