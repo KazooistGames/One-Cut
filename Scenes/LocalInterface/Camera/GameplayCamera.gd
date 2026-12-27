@@ -43,8 +43,6 @@ func _ready():
 	window.size = WINDOW_RESOLUTION	# Actual window size on screen
 	window.content_scale_size = GAMEPLAY_RESOLUTION	# Internal resolution the game renders at
 	
-	OneCut.loaded.connect(assert_render_resolution)
-
 
 func _process(delta : float) -> void:
 	if target_guy != null:
@@ -125,24 +123,25 @@ func can_see_through_all_concealments(other_guy : CharacterBody2D) -> bool:
 	return true
 	
 	
+# TODO: finish cannibalizing this business logic into OneCut
 func assert_render_resolution():
 	var active_scene = OneCut.active_scene
 	
-	if OneCut.at_title(): # render for title screen
-		get_window().content_scale_size = GAMEPLAY_RESOLUTION
-		position = Vector2i.ZERO
-		LocalInterface.camera.fixed = false
-		LocalInterface.toggle_menu(false)	
+	#if OneCut.at_title(): # render for title screen
+		#get_window().content_scale_size = GAMEPLAY_RESOLUTION
+		#position = Vector2i.ZERO
+		#LocalInterface.camera.fixed = false
+		#LocalInterface.toggle_menu(false)	
 			
-	elif OneCut.is_home():
-		# fixed camera that renders exactly the entire hub
-		var true_map_size = active_scene.map.root_chunk.actual_size * Cell.SIZE
-		get_window().content_scale_size = true_map_size
-		fixed_spot = true_map_size / 2
-		fixed = true
-		LocalInterface.toggle_menu(false)
+	#elif OneCut.is_home():
+		## fixed camera that renders exactly the entire hub
+		#var true_map_size = active_scene.map.root_chunk.actual_size * Cell.SIZE
+		#get_window().content_scale_size = true_map_size
+		#fixed_spot = true_map_size / 2
+		#fixed = true
+		#LocalInterface.toggle_menu(false)
 		
-	elif OneCut.is_playing(): # playing
+	if OneCut.is_playing(): # playing
 		get_window().content_scale_size = GAMEPLAY_RESOLUTION
 		LocalInterface.camera.fixed = false
 		LocalInterface.toggle_menu(false)

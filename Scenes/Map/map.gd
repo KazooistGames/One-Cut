@@ -7,9 +7,22 @@ var edits := {} # chunk coords -> {cell coord: template index}
 var chunk_size := Vector2i(4, 3)
 var all_chunks : Dictionary[Vector2i, Chunk] = {}
 var chunk_box : Node2D
-
 var spawner : MultiplayerSpawner
 
+var bounding_rect: Rect2i:
+	get():
+		if all_chunks.is_empty():
+			return Rect2i()
+			
+		var keys := all_chunks.keys()
+		var rect := Rect2i(keys[0], Vector2i.ONE)
+		
+		for coord: Vector2i in keys:
+			rect = rect.expand(coord)
+			rect = rect.expand(coord + Vector2i.ONE) # Ensures inclusive size
+			
+		return rect
+		
 @onready var chunk_prefab := preload("res://Scenes/Map/Chunk/chunk.tscn")
 
 func _ready() -> void:
@@ -57,6 +70,9 @@ func extrude_chunk(origin : Vector2i, direction : Vector2i, rng_seed : int, pins
 	return coords
 	
 func spawn_chunk(data : Dictionary) -> Chunk:
+	
+	print("Spawning chunk:")
+	print(data)
 	var coords : Vector2i = data.coords
 	var chunk : Chunk = chunk_prefab.instantiate()
 	chunk_size = data.size
@@ -64,7 +80,7 @@ func spawn_chunk(data : Dictionary) -> Chunk:
 	for c in data.constraints:
 		chunk.add_virtual_constraint(c.coord, [Cell.Default_Templates[c.tile]], c.side)
 	for coord in data.pins:
-		chunk.pin_cell(coord, Cell.Default_Templates[data.pins[coord]])
+		chunk.set_cell(coord, Cell.Default_Templates[data.pins[coord]], true, true)
 	chunk.generate(data.seed) # must be synchronous
 	chunk.position = coords * chunk_size * Cell.SIZE
 
@@ -76,6 +92,30 @@ func spawn_chunk(data : Dictionary) -> Chunk:
 			all_chunks.erase(coords)
 			edits.erase(coords))
 	return chunk
+
+
+func pad_map(side : Vector2i, cell : Cell):
+	assert(side in Chunk.DIRECTIONS)
+	var pins : Dictionary[Vector2i, Cell] = {}
+	for x in chunk_size.x:
+		for y in chunk_size.y:
+			pins[Vector2i(x, y)] = cell
+
+	var low : Vector2i = all_chunks.keys().reduce(func(a, b): return a.min(b))
+	var high : Vector2i = all_chunks.keys().reduce(func(a, b): return a.max(b))
+
+	# the line of chunk coords just outside that side
+	var start := low
+	if side == Vector2i.RIGHT:
+		start.x = high.x
+	elif side == Vector2i.DOWN:
+		start.y = high.y
+	start += side
+
+	var along := Vector2i(absi(side.y), absi(side.x))
+	var length := high.x - low.x + 1 if side.y != 0 else high.y - low.y + 1
+	for i in length:
+		create_chunk(start + along * i, 0, pins)
 
 
 func clear_chunks():

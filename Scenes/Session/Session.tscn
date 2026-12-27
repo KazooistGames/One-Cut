@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://e4buq2fihr08" path="res://Scenes/Session/Session.gd" id="1_cd3so"]
 
-[node name="Matchmaking" type="Node" unique_id=1644415479]
+[node name="Session" type="Node" unique_id=1644415479]
 script = ExtResource("1_cd3so")
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=378421549]

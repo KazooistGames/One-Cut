@@ -44,8 +44,17 @@ func go_home() -> void:
 	LocalInterface.fade_out()
 	await LocalInterface.faded_out	
 	loading.emit()
-	World.build_map(randi())
-	
+	var hub_size := Vector2i(12, 4)
+	var hub_seed := randi()
+	World.build_map(hub_size, hub_seed, [], false) 
+	if at_title():
+		get_tree().current_scene.queue_free()
+		
+	var true_map_size = hub_size * Cell.SIZE
+	get_window().content_scale_size = true_map_size
+	LocalInterface.camera.fixed_spot = true_map_size / 2
+	LocalInterface.camera.fixed = true
+	LocalInterface.toggle_menu(false)
 	loaded.emit()
 	LocalInterface.fade_in()
 	

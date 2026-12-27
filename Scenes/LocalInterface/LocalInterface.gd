@@ -12,7 +12,6 @@ const clear_color : Color = Color(Color.BLACK, 0.0)
 signal faded_in 
 signal faded_out
 
-
 var curtain_tween : Tween
 var harness : PlayerHarness
 
@@ -25,11 +24,8 @@ func _ready():
 	fade_in(1.5)
 
 func _input(event: InputEvent) -> void:
-	if OneCut.at_title() and not OneCut.is_loading():
-		if event.is_pressed() and not event.is_echo():
-			OneCut.go_home()
-			return
-	elif event.is_action_pressed("escape"):
+
+	if event.is_action_pressed("escape"):
 		toggle_menu()
 		return
 
