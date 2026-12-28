@@ -15,6 +15,8 @@ signal faded_out
 var curtain_tween : Tween
 var harness : PlayerHarness
 
+var idle_timer := 0.0
+
 @onready var menu : MarginContainer = $Menu
 @onready var camera : GameplayCamera = $Camera
 @onready var curtains : ColorRect = $Curtains
@@ -23,33 +25,42 @@ var harness : PlayerHarness
 func _ready():
 	fade_in(1.5)
 
-func _input(event: InputEvent) -> void:
 
-	if event.is_action_pressed("escape"):
-		toggle_menu()
+func _process(delta: float) -> void:
+	if OneCut.is_loading():
+		toggle_menu(false)
+	else:
+		idle_timer += delta
+		
+	if menu.visible:
+		harness.held_mask = 0
 		return
 
-	if harness != null:
-		#if not OneCut.is_loading():
-			## prevent weird
-			#assert(harness.is_multiplayer_authority())	`
-			##shouldnt be an issue, but it is
-		if menu.visible:
-			harness.held_mask = 0
-			return
 
-		# Ignore mouse motion / non-action events immediately
-		if not event.is_action_type():
-			return
+func _input(event: InputEvent) -> void:
 
-		for action_name in PlayerHarness.Action.keys():
-			var flag: int = PlayerHarness.Action[action_name]
-			if event.is_action_pressed(action_name, false, true):
-				harness.held_mask |= flag
-				break
-			elif event.is_action_released(action_name, true):
-				harness.held_mask &= ~flag
-				break
+
+	if OneCut.is_loading():
+		return	
+	elif event.is_action_pressed("escape"):
+		toggle_menu()
+		return
+	elif harness == null:
+		return
+	elif not event.is_action_type():
+		return	
+		
+	idle_timer = 0
+	# Ignore mouse motion / non-action events immediately
+
+	for action_name in PlayerHarness.Action.keys():
+		var flag: int = PlayerHarness.Action[action_name]
+		if event.is_action_pressed(action_name, false, true):
+			harness.held_mask |= flag
+			break
+		elif event.is_action_released(action_name, true):
+			harness.held_mask &= ~flag
+			break
 			
 
 func fade_in(period : float = 0.75):

@@ -36,7 +36,7 @@ var is_flipped = false
 
 var color : ColorRect
 
-func render():
+func render(container : Node, pos : Vector2i):
 	color = ColorRect.new()
 	color.size = SIZE
 	color.visibility_layer = -100
@@ -47,7 +47,9 @@ func render():
 			color.color = Color.SADDLE_BROWN
 		Biomes.underground:
 			color.color = Color.DARK_SLATE_GRAY				
-	return color
+	color.position = pos
+	container.add_child(color)
+
 	
 func toggle_block(value : bool):
 	if color != null:

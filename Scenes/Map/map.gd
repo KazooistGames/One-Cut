@@ -3,11 +3,16 @@ class_name Map extends Node2D
 '''
 Provides chunk generation API 
 '''
+
 var edits := {} # chunk coords -> {cell coord: template index}
 var chunk_size := Vector2i(4, 3)
 var all_chunks : Dictionary[Vector2i, Chunk] = {}
 var chunk_box : Node2D
 var spawner : MultiplayerSpawner
+
+var raw_chunk_size: Vector2i:
+	get():
+		return chunk_size * Cell.SIZE
 
 var bounding_rect: Rect2i:
 	get():
@@ -37,10 +42,12 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
 
 
+#TODO: drop this when we dont need it any more
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug"):
 		for chunk in all_chunks.values():
 			chunk.toggle_tiles()
+
 
 ## server side data-creation, used to seed a replicated spawn
 func create_chunk(coords : Vector2i, rng_seed : int, pins : Dictionary[Vector2i, Cell] = {}) -> void:
@@ -98,7 +105,7 @@ func _spawn_chunk(data : Dictionary) -> Chunk:
 	return chunk
 
 
-func pad_map(side : Vector2i, cell : Cell):
+func pad(side : Vector2i, cell : Cell):
 	assert(side in Chunk.DIRECTIONS)
 	var pins : Dictionary[Vector2i, Cell] = {}
 	for x in chunk_size.x:

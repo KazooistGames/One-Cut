@@ -25,7 +25,7 @@ func _ready() -> void:
 	
 
 
-func build_map(chunk_size : Vector2i, rng_seed : int, frontier_moves : Array = [], padding := true):
+func build_map(chunk_size : Vector2i, rng_seed : int, frontier_moves : Array = [], padding : Dictionary = {}):
 	if not multiplayer.is_server():
 		return
 	
@@ -39,13 +39,10 @@ func build_map(chunk_size : Vector2i, rng_seed : int, frontier_moves : Array = [
 	map.create_chunk(frontier, rng.randi())
 	for direction in frontier_moves:
 		frontier = map.extrude_chunk(frontier, direction, rng.randi())
-
 	
-	if padding:
-		map.pad(Vector2i.UP, Cell.Sky_Templates[0])
-		map.pad(Vector2i.LEFT, Cell.Sky_Templates[0])
-		map.pad(Vector2i.RIGHT, Cell.Sky_Templates[0])
-		map.pad(Vector2i.DOWN, Cell.Ground_Templates[0])
+	for dir in padding.keys():
+		var cell :  Cell = padding[dir]
+		map.pad(dir, cell)
 		
 	built.emit()
 

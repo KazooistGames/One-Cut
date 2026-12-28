@@ -9,7 +9,9 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if OneCut.at_title() and not OneCut.is_loading():
+	if OneCut.is_booting():
 		if event.is_pressed() and not event.is_echo():
 			OneCut.go_home()
+			await LocalInterface.faded_out
+			queue_free()
 			return

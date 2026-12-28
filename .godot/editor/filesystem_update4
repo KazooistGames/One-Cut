@@ -8,3 +8,6 @@ res://Scenes/Game/Duel/Duel.gd
 res://Scenes/Session/Session.gd
 res://Scenes/World/World.gd
 res://Scenes/LocalInterface/Camera/GameplayCamera.gd
+res://Scenes/Map/Cell/cell.gd
+res://Scenes/Title/Title.gd
+res://Scenes/Map/Tile/tile.gd

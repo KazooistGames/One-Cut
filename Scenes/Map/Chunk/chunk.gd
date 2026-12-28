@@ -112,6 +112,8 @@ func set_cell(coord : Vector2i, cell : Cell, propagate := true, pin := false):
 		queue_neighbors(coord)
 		if grid_cells.size() == grid_candidates.size():
 			collapsed_cell.emit()
+			
+	cell.render(self, coord * Cell.SIZE)
 
 
 func refresh_tile(coord : Vector2i):

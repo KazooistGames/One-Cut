@@ -6,8 +6,9 @@ Core module. Primary game session lifecycle lives here.
  
 #TODO: map/scene management based on Session lifecycle signals
 
-const GAMEPLAY_RESOLUTION := Vector2i(480, 270)
 const MAX_PLAYERS := 2
+
+const HUB_CHUNK_SIZE := Vector2i(12, 4)
 
 signal loading()
 signal loaded()
@@ -20,11 +21,20 @@ enum LAYER{
 	OBSTACLES = 1 << 4
 }
 
+enum GameState{
+	booting,
+	loading,
+	home,
+	dueling,
+}
+var _state : GameState = GameState.booting 
+
 var active_game : Game = null
 var new_game : Game = null
 
 var active_scene : Node = null
 var target_scene : Node = null
+
 
 @onready var hub_prefab := preload("res://Scenes/Game/Hub/Hub.tscn")
 @onready var duel_prefab :=  preload("res://Scenes/Game/Duel/Duel.tscn")
@@ -33,37 +43,39 @@ var target_scene : Node = null
 func _ready():
 	active_scene = get_tree().current_scene
 	target_scene = active_scene
-	get_window().content_scale_size = GAMEPLAY_RESOLUTION
 
+
+func _process(_delta: float) -> void:
+	if is_home():
+		LocalInterface.camera.fixed_spot = World.map.raw_chunk_size / 2
+		if LocalInterface.idle_timer >= 10.0:
+			LocalInterface.camera.fixed_spot.y -= World.map.raw_chunk_size.y
 
 func go_home() -> void:
 	if is_home():
 		push_warning("Already home!")
 		return
-	Session.start_local()
+	elif is_loading():
+		push_warning("Already loading something!")
+		return
+
 	LocalInterface.fade_out()
 	await LocalInterface.faded_out	
+	
+	_state = GameState.loading
 	loading.emit()
-	var hub_size := Vector2i(12, 4)
-	var hub_seed := randi()
-	World.build_map(hub_size, hub_seed, [], false) 
-	if at_title():
-		get_tree().current_scene.queue_free()
-		
-	var true_map_size = World.map.bounding_rect.size
-	var true_map_offset = World.map.bounding_rect.position
-	get_window().content_scale_size = true_map_size
-	LocalInterface.camera.fixed_spot = true_map_offset + true_map_size / 2
+	
+	Session.start_local()
+	World.build_map(HUB_CHUNK_SIZE, randi(), [], {Vector2i.UP:Cell.Sky_Templates[0]}) 
+	get_window().content_scale_size =  World.map.raw_chunk_size
+	LocalInterface.camera.global_position = World.map.raw_chunk_size / 2
 	LocalInterface.camera.fixed = true
-	LocalInterface.toggle_menu(false)
+	
+	_state = GameState.home
 	loaded.emit()
+	
 	LocalInterface.fade_in()
-	
-	#var load_result : Signal = await Kazooist.interrupt([loaded, load_failed])
-	#if not load_result == loaded:
-		##TODO: figure out how to deconstruct if we fail.
-		#return
-	
+
 
 func quit() -> void:
 	LocalInterface.fade_out()
@@ -71,43 +83,14 @@ func quit() -> void:
 	get_tree().quit()
 
 
-func at_title() -> bool:
-	if active_scene == null: return false
-	return not active_scene is Game
+func is_booting() -> bool:
+	return _state == GameState.booting
 	
 func is_home() -> bool:
-	if active_scene == null: return false
-	return active_scene is Hub
+	return _state == GameState.home
 
 func is_loading() -> bool:
-	if active_scene == null: return true
-	return active_scene != target_scene
+	return _state == GameState.loading
 
-func is_playing() -> bool:
-	if active_scene == null: return false
-	return active_scene is DuelWorld
-
-	
-func switch_scene(new_scene : Node, callback : Callable = Callable()) -> bool:
-	#TODO: allow concurrent calls to coalesce
-	assert(new_scene != null)
-	assert(active_scene != null)
-	
-	target_scene = new_scene
-	if active_scene.scene_file_path == target_scene.scene_file_path:
-		push_warning('Reloading scene: ', target_scene.scene_file_path)
-
-	LocalInterface.fade_out()
-	await LocalInterface.faded_out	
-	loading.emit()
-	active_scene.queue_free()
-	add_child(target_scene)
-	await get_tree().process_frame
-	#TODO: convert this into a callback system somehow
-	if callback.is_valid(): # custom business logic for our map generation
-		await callback.call()
-		
-	active_scene = target_scene
-	loaded.emit()
-	LocalInterface.fade_in()
-	return true
+func is_dueling() -> bool:
+	return _state == GameState.dueling
