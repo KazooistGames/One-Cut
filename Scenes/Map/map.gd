@@ -20,8 +20,8 @@ var bounding_rect: Rect2i:
 		for coord: Vector2i in keys:
 			rect = rect.expand(coord)
 			rect = rect.expand(coord + Vector2i.ONE) # Ensures inclusive size
-			
-		return rect
+		var cell_scale := chunk_size * Cell.SIZE
+		return Rect2i(rect.position * cell_scale, rect.size * cell_scale)
 		
 @onready var chunk_prefab := preload("res://Scenes/Map/Chunk/chunk.tscn")
 
@@ -31,12 +31,16 @@ func _ready() -> void:
 	add_child(chunk_box)
 	spawner = MultiplayerSpawner.new()
 	spawner.name = "ChunkSpawner"
-	spawner.spawn_function = spawn_chunk
+	spawner.spawn_function = _spawn_chunk
 	add_child(spawner)
 	spawner.spawn_path = spawner.get_path_to(chunk_box)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 
 
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("debug"):
+		for chunk in all_chunks.values():
+			chunk.toggle_tiles()
 
 ## server side data-creation, used to seed a replicated spawn
 func create_chunk(coords : Vector2i, rng_seed : int, pins : Dictionary[Vector2i, Cell] = {}) -> void:
@@ -69,7 +73,7 @@ func extrude_chunk(origin : Vector2i, direction : Vector2i, rng_seed : int, pins
 	create_chunk(coords, rng_seed, pins)
 	return coords
 	
-func spawn_chunk(data : Dictionary) -> Chunk:
+func _spawn_chunk(data : Dictionary) -> Chunk:
 	
 	print("Spawning chunk:")
 	print(data)

@@ -11,7 +11,7 @@ const MAX_PLAYERS := 2
 
 signal loading()
 signal loaded()
-signal load_failed()
+
 
 # collision layers:
 enum LAYER{
@@ -50,9 +50,10 @@ func go_home() -> void:
 	if at_title():
 		get_tree().current_scene.queue_free()
 		
-	var true_map_size = hub_size * Cell.SIZE
+	var true_map_size = World.map.bounding_rect.size
+	var true_map_offset = World.map.bounding_rect.position
 	get_window().content_scale_size = true_map_size
-	LocalInterface.camera.fixed_spot = true_map_size / 2
+	LocalInterface.camera.fixed_spot = true_map_offset + true_map_size / 2
 	LocalInterface.camera.fixed = true
 	LocalInterface.toggle_menu(false)
 	loaded.emit()
@@ -86,10 +87,6 @@ func is_playing() -> bool:
 	if active_scene == null: return false
 	return active_scene is DuelWorld
 
-
-func load_game(new_game : Game):
-	await LocalInterface.faded_out	
-	loading.emit()
 	
 func switch_scene(new_scene : Node, callback : Callable = Callable()) -> bool:
 	#TODO: allow concurrent calls to coalesce

@@ -1,10 +1,10 @@
-res://Scenes/Session/Session.tscn
+res://Scenes/Map/map.tscn
 res://addons/godotsteam/editor/updater.tres
 res://OneCut.gd
-res://Scenes/LocalInterface/LocalInterface.gd
-res://Scenes/Title/Title.tscn
-res://Scenes/Title/Title.gd
-res://Scenes/World/World.gd
 res://Scenes/Map/map.gd
-res://Scenes/Map/map.tscn
+res://Scenes/LocalInterface/LocalInterface.gd
+res://Scenes/Map/Chunk/chunk.gd
+res://Scenes/Game/Duel/Duel.gd
+res://Scenes/Session/Session.gd
+res://Scenes/World/World.gd
 res://Scenes/LocalInterface/Camera/GameplayCamera.gd

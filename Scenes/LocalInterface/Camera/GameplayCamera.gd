@@ -125,8 +125,6 @@ func can_see_through_all_concealments(other_guy : CharacterBody2D) -> bool:
 	
 # TODO: finish cannibalizing this business logic into OneCut
 func assert_render_resolution():
-	var active_scene = OneCut.active_scene
-	
 	#if OneCut.at_title(): # render for title screen
 		#get_window().content_scale_size = GAMEPLAY_RESOLUTION
 		#position = Vector2i.ZERO

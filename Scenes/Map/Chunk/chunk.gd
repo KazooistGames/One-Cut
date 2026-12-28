@@ -1,6 +1,6 @@
 class_name Chunk extends Node2D
 
-const DEFAULT_SIZE := Vector2i(6,4)
+#const DEFAULT_SIZE := Vector2i(4,3)
 const MAX_CONTRADICTIONS := 200 # arbitrary, tune it
 const DIRECTIONS : Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
@@ -9,6 +9,7 @@ signal initialized
 signal generated(success: bool)
 signal tiled
 
+var size := Vector2i.ZERO
 var pinned_cells : Dictionary[Vector2i, Cell]
 var cell_templates : Array[Cell] = Cell.Default_Templates
 var grid_cells : Dictionary[Vector2i, Cell]
@@ -36,7 +37,7 @@ var actual_size : Vector2i:
 
 # --- Setup and generation ---
 
-func initialize(size : Vector2i, offset := Vector2i.ZERO):
+func initialize(new_size : Vector2i, offset := Vector2i.ZERO):
 	for child in get_children():
 		child.queue_free()
 	grid_cells.clear()
@@ -47,6 +48,7 @@ func initialize(size : Vector2i, offset := Vector2i.ZERO):
 	pinned_cells.clear()
 	contradiction_coordinates = Vector2i.ZERO
 	contradictions = 0
+	size = new_size
 	for x in range(offset.x, size.x + offset.x):
 		for y in range(offset.y, size.y + offset.y):
 			init_cell(Vector2i(x, y))
@@ -201,11 +203,13 @@ func repropagate():
 
 func tile_over():
 	var tile_prefab := load("res://Scenes/Map/Tile/tile.tscn")
-	for coord in grid_cells:
-		var new_tile : Tile = tile_prefab.instantiate()
-		new_tile.apply(self, coord)
-		grid_tiles[coord] = new_tile
-		#await get_tree().process_frame
+	# starts from -1 so that we always tile over the leading-edge cells
+	for x in range(-1, size.x):
+		for y in range(-1, size.y):
+			var coord := Vector2i(x, y)
+			var new_tile : Tile = tile_prefab.instantiate()
+			new_tile.apply(self, coord)
+			grid_tiles[coord] = new_tile
 	tiled.emit()
 
 func toggle_tiles():

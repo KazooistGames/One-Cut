@@ -19,15 +19,18 @@ var guys : Dictionary[int, Guy] = {}
 @onready var spawner : MultiplayerSpawner = $MultiplayerSpawner
 
 func _ready() -> void:
+	spawner.spawn_function = _spawn_guy
 	spawner.spawned.connect(handle_guy_spawned)
 	spawner.despawned.connect(handle_guy_despawned)
-
+	
 
 
 func build_map(chunk_size : Vector2i, rng_seed : int, frontier_moves : Array = [], padding := true):
 	if not multiplayer.is_server():
 		return
+	
 	map.clear_chunks()
+	reset.emit()
 	map.chunk_size = chunk_size
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
@@ -39,12 +42,12 @@ func build_map(chunk_size : Vector2i, rng_seed : int, frontier_moves : Array = [
 
 	
 	if padding:
-
 		map.pad(Vector2i.UP, Cell.Sky_Templates[0])
 		map.pad(Vector2i.LEFT, Cell.Sky_Templates[0])
 		map.pad(Vector2i.RIGHT, Cell.Sky_Templates[0])
 		map.pad(Vector2i.DOWN, Cell.Ground_Templates[0])
-
+		
+	built.emit()
 
 func _spawn_guy(data):
 	var id = data['id']
@@ -66,9 +69,11 @@ func get_spawn_point(data) -> Vector2i:
 	return (map.root_chunk.actual_size * Cell.SIZE / 2) * Vector2i(1, -1)
 	
 	
-func handle_guy_spawned(node : Node):	
+func handle_guy_spawned(node : Node):
+	print("%s: Spawned %s" % [get_multiplayer_authority(), node.name])	
 	return
 func handle_guy_despawned(node : Node):
+	print("%s: Despawned %s" % [get_multiplayer_authority(), node.name])	
 	return
 	
 	

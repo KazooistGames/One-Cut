@@ -10,8 +10,6 @@ signal started_new()
 signal joined_existing()
 signal left()
 
-signal initialized() 
-
 ## TODO: make this carry player and game information as needed
 var session_data : Dictionary[String, String] = {}
 
@@ -126,7 +124,6 @@ func _on_multiplayer_server_disconnected():
 
 func add_harness(data) -> PlayerHarness:
 	#asserts the servers record of the current session state
-	var new_seed = data['session_seed']
 	#builds player harness
 	var new_harness : PlayerHarness = harness_prefab.instantiate()
 	var peer_id = data['peer_id']
