@@ -5,6 +5,7 @@ extends Node
 provides ergonomic ethernet networking API and a little bit of lifecycle management
 '''
 
+const TIMEOUT : int = 30
 const PORT : int = 9999
 
 
@@ -32,8 +33,8 @@ func join_p2p(ip_address) -> Error:
 	if error_code: 
 		push_warning("Failed to create enet CLIENT (%s)" % error_code)
 		return error_code
-	else:
-		multiplayer.multiplayer_peer = peer
+
+	multiplayer.multiplayer_peer = peer
 	return OK
 	
 	

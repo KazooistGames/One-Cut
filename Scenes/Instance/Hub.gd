@@ -27,7 +27,6 @@ func release_idle():
 func setup():
 	Session.start_local()
 	
-	
 	var padding: Dictionary[Vector2i, Cell] = {
 		Vector2i.UP: Cell.Sky_Templates[0],
 		Vector2i.DOWN: Cell.Ground_Templates[0]
@@ -50,3 +49,7 @@ func setup():
 	logo.global_position = World.map.get_chunk_center(Vector2i.UP)
 	add_child(logo)
 	
+	OneCut.quit_function = func(): 
+		LocalInterface.fade_out()
+		await LocalInterface.faded_out
+		get_tree().quit()

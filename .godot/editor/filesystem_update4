@@ -20,3 +20,5 @@ res://Scenes/LocalInterface/Camera/GameplayCamera.tscn
 res://Scenes/PlayerHarness/PlayerHarness.gd
 res://Scenes/LocalInterface/LocalInterface.tscn
 res://_Kazooist/deadband.gd
+res://Scenes/Instance/instance.gd
+res://Scenes/Session/network_enet.gd

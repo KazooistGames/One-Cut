@@ -83,9 +83,11 @@ func extrude_chunk(origin : Vector2i, direction : Vector2i, rng_seed : int, pins
 	return coords
 	
 func _spawn_chunk(data : Dictionary) -> Chunk:
-	
-	print("Spawning chunk:")
-	print(data)
+	print("%s: spawning chunk at Coords: %s, Seed: %s" % [
+		get_multiplayer_authority(), 
+		data['coords'], 
+		data['seed']])
+		
 	var coords : Vector2i = data.coords
 	var chunk : Chunk = chunk_prefab.instantiate()
 	chunk_size = data.size

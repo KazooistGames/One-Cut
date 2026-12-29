@@ -112,16 +112,12 @@ func toggle_menu(value = null):
 
 
 func _on_quit_pressed() -> void:
-	toggle_menu(false)
-	if OneCut.is_dueling():
-		OneCut.go_home()
-	else: 
-		OneCut.quit()
+	OneCut.quit_function.call()
 
 func _on_duel_pressed() -> void:
 	if OneCut.is_loading():
 		return
-	elif not OneCut.is_dueling():
+	else:
 		OneCut.duel()
 
 	

@@ -21,23 +21,11 @@ enum LAYER{
 	GUY = 1 << 5,
 }
 
-enum GameState{
-	booting,
-	loading,
-	home,
-	dueling,
-}
-var _state : GameState = GameState.booting 
 
+var active_instance : Instance = null
+var next_instance : Instance = null
 
-var active_scene : Node = null
-var target_scene : Node = null
-
-
-func _ready():
-	active_scene = get_tree().current_scene
-	target_scene = active_scene
-
+var quit_function
 
 func _process(delta: float) -> void:
 	
@@ -65,10 +53,7 @@ func _process(delta: float) -> void:
 						other_guy.sprite.visible = false
 			
 func duel() -> void:
-	if is_dueling():
-		push_warning("Already dueling!")
-		return
-	elif is_loading():
+	if is_loading():
 		push_warning("Already loading something!")
 		return
 		
@@ -76,48 +61,37 @@ func duel() -> void:
 
 
 func go_home() -> void:
-	if is_home():
-		push_warning("Already home!")
-		return
-	elif is_loading():
+	if is_loading():
 		push_warning("Already loading something!")
 		return
 	
 	load_instance(Instance_Hub.new())
 	
 
-
-func quit() -> void:
-	LocalInterface.fade_out()
-	await LocalInterface.faded_out
-	get_tree().quit()
-
 func is_booting() -> bool:
-	return _state == GameState.booting
+	return active_instance == null
 	
-func is_home() -> bool:
-	return _state == GameState.home
 
 func is_loading() -> bool:
-	return _state == GameState.loading
+	return active_instance != next_instance
 
-func is_dueling() -> bool:
-	return _state == GameState.dueling
+func is_playing() -> bool:
+	return not(is_booting() or is_loading())
 	
 
 func load_instance(new_instance : Instance):
 	assert(is_instance_valid(new_instance))
 	assert(not new_instance.is_inside_tree())
-	
+
 	LocalInterface.fade_out()
 	await LocalInterface.faded_out	
-	_state = GameState.loading
 	loading.emit()
 	
+	next_instance = new_instance
 	add_child(new_instance)
-	new_instance.setup()
-
-	_state = GameState.home
+	await new_instance.setup() # ensure synchronous execution
+	active_instance = new_instance
+	
 	loaded.emit()
 	LocalInterface.fade_in()
 	await LocalInterface.faded_in

@@ -26,11 +26,11 @@ func _ready() -> void:
 	
 	
 func build_map(chunk_size : Vector2i, rng_seed : int, frontier_moves : Array = [], padding : Dictionary[Vector2i, Cell] = {}, margins : Dictionary[Vector2i, Cell] = {}):
-	if not multiplayer.is_server():
-		return
+	assert(is_multiplayer_authority())
 	clear_barriers.rpc()
 	map.clear_chunks()
 	reset.emit()
+	
 	map.chunk_size = chunk_size
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed

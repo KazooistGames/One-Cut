@@ -33,7 +33,6 @@ func _physics_process(delta: float) -> void:
 	var offset: Vector2 = target_position - global_position
 	var speed: Vector2 = scroll_speeds + abs(offset) / OFFSET_SPEED_SCALAR
 	
-	print(speed)
 	var increment: Vector2 = speed * offset.sign() * delta
 	
 	# X target-correction

@@ -11,7 +11,10 @@ func _physics_process(delta: float) -> void:
 		
 
 func setup():
-	Session.join_private()
+	var session_error = await Session.join_private()
+	if session_error:
+		await Session.create_private()
+		
 	var padding: Dictionary[Vector2i, Cell] = {
 		Vector2i.UP: Cell.Sky_Templates[0],
 		Vector2i.DOWN: Cell.Ground_Templates[0],
@@ -34,6 +37,8 @@ func setup():
 	LocalInterface.camera.global_position = Vector2i.ZERO
 	LocalInterface.toggle_menu(false)
 
+	OneCut.quit_function = func(): OneCut.go_home()
+	
 	var logo = Sprite2D.new()
 	logo.texture = load("res://_resources/logo.png")
 	logo.global_position = World.map.get_chunk_center(Vector2i.UP)
