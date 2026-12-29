@@ -47,7 +47,7 @@ func setup():
 	LocalInterface.idle_timer = HUB_IDLE_TIMEOUT
 	
 	var logo = Sprite2D.new()
-	logo.texture = load("res://_resources/logo.png")
+	logo.texture = load("res://_resources/logo_up.png")
 	logo.global_position = World.map.get_chunk_center(Vector2i.UP)
 	add_child(logo)
 	

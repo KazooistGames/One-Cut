@@ -4,6 +4,8 @@ extends Node2D
 Encapsulates map and character lifecycle.
 Provides server-level logic and game-domain specific map generation
 '''
+#TODO: Add parallaxing system
+
 
 signal built
 signal reset

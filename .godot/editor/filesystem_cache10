@@ -9,8 +9,12 @@ dirt_grid.png::CompressedTexture2D::6294840811316187719::1795814713::1795814713:
 fog.png::CompressedTexture2D::7352345476846287732::1795814713::1795814713::1::::<><><>0<>0<>0c46a523a85de82c7ffadef27d11c246<>res://.godot/imported/fog.png-d5b1e3ee5e064c42ea14fd3a57ea9a81.ctex::
 icon.svg::CompressedTexture2D::5924297756986210548::1795814713::1795814713::1::::<><><>0<>0<>9566af738f1344e398f6e78eda2c5319<>res://.godot/imported/icon.svg-c05a762c69aadf642ca938dd14f4315b.ctex::
 README.md::TextFile::-1::1795814713::0::1::::<><><>0<>0<><>::
-::res://_resources/::1798559094
+::res://_resources/::1798564970
 logo.png::CompressedTexture2D::651320891884017605::1798559147::1798559149::1::::<><><>0<>0<>e64d16dd07e7a5b6fd4e8e6a5d7bd8a6<>res://.godot/imported/logo.png-1809b90be64d4aaaa3331441ce189d94.ctex::
+logo_down.png::CompressedTexture2D::3997704655728629127::1798564834::1798564974::1::::<><><>0<>0<>77fb8e8004b164bd181c7df827415c88<>res://.godot/imported/logo_down.png-e8d35bfa2b8f5d59f4c992f69b65164b.ctex::
+logo_left.png::CompressedTexture2D::8210185947041024313::1798564874::1798564974::1::::<><><>0<>0<>075a4c00645e14d85744009cb7fbb03f<>res://.godot/imported/logo_left.png-b5f24074c0d839b06fd4cf7e66f0b351.ctex::
+logo_right.png::CompressedTexture2D::6564949007339946240::1798564970::1798564974::1::::<><><>0<>0<>852271c28faeb0ffbd3df4b2c3eb476f<>res://.godot/imported/logo_right.png-a1204f2d814ed6b8c5647aae75a27eaf.ctex::
+logo_up.png::CompressedTexture2D::4256333475518707307::1798564749::1798564974::1::::<><><>0<>0<>2fed167240652a5e88ef54303094388d<>res://.godot/imported/logo_up.png-04235174485741bd503ebe73201894f3.ctex::
 Requiem Bold.otf::FontFile::883090728814043013::1673793840::1796528600::1::::<><><>0<>0<>099b4d4c080965f0ead7a05c74abd63d<>res://.godot/imported/Requiem Bold.otf-0724d984adf3f05998a92527bbff2d6e.fontdata::
 ::res://_tests/::1795814713
 Test.tscn::PackedScene::8362263665702462238::1795814713::0::1::::<><><>0<>0<><>::
@@ -58,8 +62,8 @@ leaves_01.png::CompressedTexture2D/CompressedTexture2D::3602677101454638370::177
 tree_1.png::CompressedTexture2D/CompressedTexture2D::5780526619591896172::1774254566::1751819104::1::::<><><>0<>0<>73e33b6e5c222ec3143a7b490adf8562<>res://.godot/imported/tree_1.png-5cba9698ad378578794221a389479629.ctex::
 trunk_segment.gd::GDScript::6438579547259940337::1766356904::0::1::::<>StaticBody2D<><>0<>1<><>::
 Trunk_Segment.tscn::PackedScene::7602841784808877644::1766421603::0::1::::<><><>0<>0<><>::uid://comeot1ww6vaa::::res://Scenes/Foliage/Trunk_Segment/tree_1.png<>uid://cxy5p157duw7j::::res://Scenes/Foliage/Trunk_Segment/trunk_segment.gd
-::res://Scenes/Guy/::1798508853
-Guy.gd::GDScript::4716881350281650137::1798508853::0::1::::Guy<>CharacterBody2D<><>0<>1<><>::
+::res://Scenes/Guy/::1798559249
+Guy.gd::GDScript::4716881350281650137::1798559249::0::1::::Guy<>CharacterBody2D<><>0<>1<><>::
 Guy.tscn::PackedScene::4751066043857701367::1798242583::0::1::::<><><>0<>0<><>::uid://b8g5l11p4we4p::::res://Scenes/Guy/Guy.gd<>uid://cj3exco8pbdh7::::res://Scenes/Guy/FrameRig/frameRig.tscn<>uid://b2khc8c5roqwo::::res://Scenes/Guy/_tests/test_harness.tscn
 ::res://Scenes/Guy/_tests/::1795814713
 test_harness.gd::GDScript::8225450509985650699::1795814713::0::1::::<>Control<><>0<>1<><>::
@@ -107,9 +111,10 @@ slide.tscn::PackedScene::545826949988536702::1796586811::0::1::::<><><>0<>0<><>:
 stab.tscn::PackedScene::4045524236383846619::1796586814::0::1::::<><><>0<>0<><>::uid://cjmb2t8shvcb0::::res://Scenes/Guy/FrameRig/frameSheet.gd<>uid://tmo3ijcibewl::::res://Scenes/Guy/Archetypes/Swordsman/Sheets/swordsman_stab-Sheet.png<>uid://ybahaesvpiuc::::res://Scenes/Guy/FrameRig/boxSheet.gd
 stab_recover.tscn::PackedScene::175196341470478559::1796586816::0::1::::<><><>0<>0<><>::uid://cjmb2t8shvcb0::::res://Scenes/Guy/FrameRig/frameSheet.gd<>uid://tmo3ijcibewl::::res://Scenes/Guy/Archetypes/Swordsman/Sheets/swordsman_stab-Sheet.png<>uid://ybahaesvpiuc::::res://Scenes/Guy/FrameRig/boxSheet.gd
 stab_windup.tscn::PackedScene::4709941965258691301::1796586818::0::1::::<><><>0<>0<><>::uid://cjmb2t8shvcb0::::res://Scenes/Guy/FrameRig/frameSheet.gd<>uid://tmo3ijcibewl::::res://Scenes/Guy/Archetypes/Swordsman/Sheets/swordsman_stab-Sheet.png<>uid://ybahaesvpiuc::::res://Scenes/Guy/FrameRig/boxSheet.gd
-::res://Scenes/Instance/::1798558922
+::res://Scenes/Instance/::1798564173
 Hub.gd::GDScript::5845761963779582402::1798558922::0::1::::HubInstance<>Instance<><>0<>0<><>::
 instance.gd::GDScript::4421533514062684973::1798554228::0::1::::Instance<>Node<><>0<>0<><>::
+Duel.gd::GDScript::1168375445662829748::1798564173::0::1::::DuelInstance<>Instance<><>0<>0<><>::
 ::res://Scenes/Items/::1751760520
 ::res://Scenes/Items/Fruit/::1766270595
 fruit.gd::GDScript::1203373162745166900::1766270595::0::1::::<>RigidBody2D<><>0<>0<><>::
@@ -370,10 +375,9 @@ network_enet.gd::GDScript::7060051000191502122::1798329111::0::1::::<>Node<><>0<
 network_steam.gd::GDScript::5082392333214276030::1798505096::0::1::::<>Node<><>0<>0<><>::
 Session.gd::GDScript::340719644612212431::1798506174::0::1::::<>Node<><>0<>0<><>::
 Session.tscn::PackedScene::3904022347718463677::1798389047::0::1::::<><><>0<>0<><>::uid://e4buq2fihr08::::res://Scenes/Session/Session.gd
-::res://Scenes/Title/::1798559136
-logo.png::CompressedTexture2D::8493656790104889933::1798559136::1798559149::1::::<><><>0<>0<>1e4e7acf83efcf9eafa3c96d6b3813db<>res://.godot/imported/logo.png-725e772acf0408636f52747edabfa7cd.ctex::
+::res://Scenes/Title/::1798559151
 Title.gd::GDScript::3522538007776559764::1798506680::0::1::::<>Node<><>0<>0<><>::
 Title.tscn::PackedScene::6155946298819114408::1798389047::0::1::::<><><>0<>0<><>::uid://mt1m03dm3kgr::::res://_resources/Requiem Bold.otf<>uid://bqglxln4ka8l1::::res://Scenes/Title/Title.gd
-::res://Scenes/World/::1798558922
+::res://Scenes/World/::1798564173
 World.gd::GDScript::2529587755270722989::1798558869::0::1::::<>Node2D<><>0<>0<><>::
-World.tscn::PackedScene::4570893114144634207::1798558922::0::1::::<><><>0<>0<><>::uid://bj1ksox6fow7o::::res://Scenes/Map/map.gd<>uid://bcbl68rkwa14l::::res://Scenes/World/World.gd
+World.tscn::PackedScene::4570893114144634207::1798564173::0::1::::<><><>0<>0<><>::uid://bj1ksox6fow7o::::res://Scenes/Map/map.gd<>uid://bcbl68rkwa14l::::res://Scenes/World/World.gd

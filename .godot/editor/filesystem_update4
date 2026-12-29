@@ -18,3 +18,4 @@ res://Scenes/World/World.tscn
 res://Scenes/Instance/instance.gd
 res://Scenes/Instance/Hub.gd
 res://_resources/logo.png
+res://Scenes/Instance/Duel.gd
