@@ -39,8 +39,31 @@ func _ready():
 	target_scene = active_scene
 
 
-
-
+func _process(delta: float) -> void:
+	
+	if not LocalInterface.harness:
+		pass
+		
+	elif not LocalInterface.my_guy:
+		pass
+		
+	else:
+		var my_guy = LocalInterface.my_guy
+		var bushes : Array[Node] = get_tree().get_nodes_in_group("Bush")
+		for bush in bushes:
+			bush.Transparent = bush.inhabitants.has()
+		var guys : Array[Node] = get_tree().get_nodes_in_group("Guy")
+		for other_guy in guys:
+			if other_guy == my_guy:
+				pass
+			else:
+				other_guy.sprite.visible = true
+				for concealment in other_guy.Concealments:
+					if concealment == null:
+						continue
+					elif not my_guy.Concealments.has(concealment):
+						other_guy.sprite.visible = false
+			
 func duel() -> void:
 	if is_dueling():
 		push_warning("Already dueling!")
@@ -48,6 +71,8 @@ func duel() -> void:
 	elif is_loading():
 		push_warning("Already loading something!")
 		return
+		
+	load_instance(Instance_Duel.new())
 
 
 func go_home() -> void:
@@ -58,7 +83,7 @@ func go_home() -> void:
 		push_warning("Already loading something!")
 		return
 	
-	load_instance(HubInstance.new())
+	load_instance(Instance_Hub.new())
 	
 
 

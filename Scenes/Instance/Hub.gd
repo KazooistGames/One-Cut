@@ -1,4 +1,4 @@
-class_name HubInstance extends Instance
+class_name Instance_Hub extends Instance
 
 const HUB_CHUNK_SIZE := Vector2i(12, 4)
 const HUB_IDLE_TIMEOUT := 10.0
@@ -16,11 +16,11 @@ func _process(_delta: float) -> void:
 
 func go_idle():
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	LocalInterface.camera.fixed_spot = World.map.get_chunk_center(Vector2i.UP)
+	LocalInterface.camera.target_position = World.map.get_chunk_center(Vector2i.UP)
 	idling = true
 	
 func release_idle():
-	LocalInterface.camera.fixed_spot = World.map.get_chunk_center(Vector2i.ZERO)
+	LocalInterface.camera.target_position = World.map.get_chunk_center(Vector2i.ZERO)
 	idling = false
 
 
@@ -42,7 +42,6 @@ func setup():
 		
 	get_window().content_scale_size =  World.map.raw_chunk_size
 	LocalInterface.camera.global_position = World.map.raw_chunk_size / 2
-	LocalInterface.camera.fixed = true
 	LocalInterface.toggle_menu(false)
 	LocalInterface.idle_timer = HUB_IDLE_TIMEOUT
 	

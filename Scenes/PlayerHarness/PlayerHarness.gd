@@ -19,6 +19,7 @@ enum Action {
 @export var held_mask: int = 0 	
 @export var press_seq: int = 0
 @export var path_to_guy: NodePath = ''
+
 			
 var _prev_held_mask: int = 0
 var _seen_press_seq: int = 0

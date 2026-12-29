@@ -24,6 +24,7 @@ func _ready() -> void:
 	spawner.spawn_function = _spawn_guy
 	spawner.despawned.connect(_free_guy)
 	
+	
 func build_map(chunk_size : Vector2i, rng_seed : int, frontier_moves : Array = [], padding : Dictionary[Vector2i, Cell] = {}, margins : Dictionary[Vector2i, Cell] = {}):
 	if not multiplayer.is_server():
 		return

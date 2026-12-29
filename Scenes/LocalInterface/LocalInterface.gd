@@ -17,10 +17,19 @@ var harness : PlayerHarness
 
 var idle_timer := 0.0
 
+var my_guy : Guy :
+	get():
+		if is_instance_valid(harness):
+			return get_node_or_null(harness.path_to_guy)
+		else:
+			return null
+
 @onready var menu : MarginContainer = $Menu
 @onready var camera : GameplayCamera = $Camera
 @onready var curtains : ColorRect = $Curtains
-
+@onready var hud = $HUD
+@onready var poise_meter : ColorRect = $HUD/poise_meter
+@onready var fov_light : PointLight2D = $PointLight2D
 
 func _ready():
 	fade_in(1.5)
@@ -32,10 +41,15 @@ func _process(delta: float) -> void:
 	else:
 		idle_timer += delta
 		
-	if menu.visible and harness:
+	if my_guy:
+		poise_meter.size.x = my_guy.Poise * 100
+	else:
+		hud.visible = false
+		
+	if harness and menu.visible :
 		harness.held_mask = 0
 		return
-
+			
 
 func _input(event: InputEvent) -> void:
 	if OneCut.is_loading() or OneCut.is_booting():
@@ -100,7 +114,7 @@ func toggle_menu(value = null):
 func _on_quit_pressed() -> void:
 	toggle_menu(false)
 	if OneCut.is_dueling():
-		Session.leave_session()
+		OneCut.go_home()
 	else: 
 		OneCut.quit()
 

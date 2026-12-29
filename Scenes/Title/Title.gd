@@ -4,8 +4,7 @@ var armed := true
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	LocalInterface.camera.fixed_spot = Vector2i.ZERO
-	LocalInterface.camera.fixed = false
+	LocalInterface.camera.target_position = Vector2i.ZERO
 	LocalInterface.toggle_menu(false)	
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

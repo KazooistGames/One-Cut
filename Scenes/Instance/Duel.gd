@@ -1,10 +1,17 @@
-class_name DuelInstance extends Instance
+class_name Instance_Duel extends Instance
 
 const DUEL_CHUNK_SIZE := Vector2i(4, 3)
 
 
+func _physics_process(delta: float) -> void:
+	if not LocalInterface.my_guy:
+		pass
+	else:
+		LocalInterface.camera.target_position = LocalInterface.my_guy.global_position
+		
+
 func setup():
-	Session.start_local()
+	Session.join_private()
 	var padding: Dictionary[Vector2i, Cell] = {
 		Vector2i.UP: Cell.Sky_Templates[0],
 		Vector2i.DOWN: Cell.Ground_Templates[0],
@@ -25,7 +32,6 @@ func setup():
 		
 	get_window().content_scale_size =  World.map.raw_chunk_size
 	LocalInterface.camera.global_position = Vector2i.ZERO
-	LocalInterface.camera.fixed = false
 	LocalInterface.toggle_menu(false)
 
 	var logo = Sprite2D.new()

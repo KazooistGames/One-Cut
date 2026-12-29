@@ -3,6 +3,15 @@
 [ext_resource type="Script" uid="uid://b6kkmlebgw6dh" path="res://Scenes/LocalInterface/LocalInterface.gd" id="1_0vyax"]
 [ext_resource type="PackedScene" uid="uid://cvoldq46v0xyn" path="res://Scenes/LocalInterface/Camera/GameplayCamera.tscn" id="3_0vyax"]
 
+[sub_resource type="Gradient" id="Gradient_8tn2x"]
+offsets = PackedFloat32Array(0.596774, 0.683871)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_2dsw7"]
+gradient = SubResource("Gradient_8tn2x")
+fill = 1
+fill_from = Vector2(0.504274, 0.508547)
+
 [node name="Interface" type="CanvasLayer" unique_id=1200656882]
 script = ExtResource("1_0vyax")
 
@@ -56,6 +65,26 @@ text = "quit"
 
 [node name="Camera" parent="." unique_id=1242196130 instance=ExtResource("3_0vyax")]
 
+[node name="HUD" type="CanvasLayer" parent="." unique_id=994815765]
+
+[node name="poise_backdrop" type="ColorRect" parent="HUD" unique_id=955163404]
+layout_direction = 2
+offset_left = 10.0
+offset_top = 13.0
+offset_right = 110.0
+offset_bottom = 15.0
+color = Color(0.392157, 0.392157, 0.392157, 0.392157)
+metadata/_edit_use_anchors_ = true
+
+[node name="poise_meter" type="ColorRect" parent="HUD" unique_id=1542940350]
+layout_direction = 2
+offset_left = 10.0
+offset_top = 13.0
+offset_right = 60.0
+offset_bottom = 15.0
+color = Color(0.9, 0.9, 0.9, 1)
+metadata/_edit_use_anchors_ = true
+
 [node name="Curtains" type="ColorRect" parent="." unique_id=1753381355]
 anchors_preset = 15
 anchor_right = 1.0
@@ -65,7 +94,13 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="Node" type="Node" parent="." unique_id=1403477519]
+[node name="PointLight2D" type="PointLight2D" parent="." unique_id=1867115773]
+scale = Vector2(2.5, 2.5)
+blend_mode = 2
+shadow_enabled = true
+shadow_filter = 1
+texture = SubResource("GradientTexture2D_2dsw7")
+texture_scale = 3.0
 
 [connection signal="pressed" from="Menu/Buttons/duel" to="." method="_on_duel_pressed"]
 [connection signal="pressed" from="Menu/Buttons/quit" to="." method="_on_quit_pressed"]
