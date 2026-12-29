@@ -38,8 +38,6 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-
-
 	if OneCut.is_loading() or OneCut.is_booting():
 		return	
 	elif event.is_action_pressed("escape"):
@@ -106,12 +104,10 @@ func _on_quit_pressed() -> void:
 	else: 
 		OneCut.quit()
 
-func _on_host_pressed() -> void:
-	toggle_menu(false)
-	Session.start_private_session()
+func _on_duel_pressed() -> void:
+	if OneCut.is_loading():
+		return
+	elif not OneCut.is_dueling():
+		OneCut.duel()
 
-func _on_join_pressed() -> void:
-	toggle_menu(false)
-	Session.join_private_session()		
-	
 	

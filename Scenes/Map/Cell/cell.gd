@@ -114,58 +114,51 @@ func _translate_vector_to_cardinal(direction : Vector2i) -> Cardinals:
 static var Default_Templates : Array[Cell] = []:
 	get():
 		if Default_Templates.is_empty():
-			Default_Templates = load_Template_Folder("res://Scenes/Map/Cell/prototypes/")
+			Default_Templates = load_template_folder("res://Scenes/Map/Cell/prototypes/")
 		return Default_Templates
 
 
 static var Underground_Template_Set : Array[Cell]:
 	get():
 		var results : Array[Cell] = []
-		results.append_array((load_Template('res://Scenes/Map/Cell/prototypes/ground.tres')))
-		results.append_array((load_Template('res://Scenes/Map/Cell/prototypes/cave.tres')))
-		results.append_array((load_Template('res://Scenes/Map/Cell/prototypes/tunnel.tres')))
-		results.append_array((load_Template('res://Scenes/Map/Cell/special/labyrinth.tres')))
+		results.append_array((load_template('res://Scenes/Map/Cell/prototypes/ground.tres')))
+		results.append_array((load_template('res://Scenes/Map/Cell/prototypes/cave.tres')))
+		results.append_array((load_template('res://Scenes/Map/Cell/prototypes/tunnel.tres')))
+		results.append_array((load_template('res://Scenes/Map/Cell/special/labyrinth.tres')))
 		return results
 
 static var Sky_Templates : Array[Cell]:
 	get():
 		var results : Array[Cell] = []
-		results.append_array((load_Template('res://Scenes/Map/Cell/prototypes/sky.tres')))
+		results.append_array((load_template('res://Scenes/Map/Cell/prototypes/sky.tres')))
 		return results	
 
 static var Ground_Templates : Array[Cell]:
 	get():
 		var results : Array[Cell] = []
-		results.append_array((load_Template('res://Scenes/Map/Cell/prototypes/ground.tres')))
+		results.append_array((load_template('res://Scenes/Map/Cell/prototypes/ground.tres')))
 		return results	
 
-static func load_Template_Folder(target_path) -> Array[Cell]:
+
+static func load_template_folder(target_path : String) -> Array[Cell]:
+	var names: Array[String] = []
+	for file_name in DirAccess.get_files_at(target_path):
+		var clean := file_name.trim_suffix(".remap") # strip this BEFORE sorting
+		if clean.get_extension() in ['tres', 'res']:
+			names.append(clean)
+	names.sort()
 	var results: Array[Cell] = []
-	var dir = DirAccess.open(target_path)
-	if not dir:
-		push_error("Could not open path: " + target_path)
-		return []
+	for file_name in names:
+		results.append_array(load_template(target_path.path_join(file_name)))
 		
-	dir.list_dir_begin()
-	var file_name = dir.get_next()
-	while file_name != "":
-		if dir.current_is_dir():
-			file_name = dir.get_next()
-			continue
-		if file_name.ends_with(".import"):
-			file_name = dir.get_next()
-			continue
-			
-		var full_path = target_path.path_join(file_name)
-		var variants = load_Template(full_path)
-		results.append_array(variants)
-		file_name = dir.get_next()
+	if results.is_empty():
+		push_error("No cell templates found in: " + target_path)
 		
 	return results
 
 
 #loads a cell template and procedurally generates all of its variants
-static func load_Template(full_path) -> Array[Cell]:
+static func load_template(full_path) -> Array[Cell]:
 
 	# Fix for .remap files in exported builds
 	if full_path.ends_with(".remap"):

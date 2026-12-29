@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://cgbmicstbteog"]
-
-[ext_resource type="Script" uid="uid://bi6rf4pm4os1k" path="res://Scenes/Game/Hub/Hub.gd" id="1_3wroe"]
-
-[node name="Hub" type="Node2D" unique_id=1042914758]
-script = ExtResource("1_3wroe")

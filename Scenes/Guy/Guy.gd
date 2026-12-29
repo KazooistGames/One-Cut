@@ -357,7 +357,7 @@ func wall_jump() -> bool:
 func double_jump() -> bool:
 	if is_on_floor():
 		return false
-	elif is_on_wall():
+	elif is_wallhanging():
 		return false
 	elif not stance == Stance.ready:
 		return false

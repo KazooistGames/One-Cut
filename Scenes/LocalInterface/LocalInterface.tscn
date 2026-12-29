@@ -40,19 +40,12 @@ size_flags_horizontal = 4
 size_flags_vertical = 8
 theme_override_constants/separation = 20
 
-[node name="host" type="Button" parent="Menu/Buttons" unique_id=1859652190]
+[node name="duel" type="Button" parent="Menu/Buttons" unique_id=1859652190]
 layout_mode = 2
 theme_type_variation = &"FlatButton"
 theme_override_colors/font_hover_color = Color(0.9490196, 0.9490196, 0.11372549, 1)
 theme_override_font_sizes/font_size = 24
-text = "host"
-
-[node name="join" type="Button" parent="Menu/Buttons" unique_id=1357817534]
-layout_mode = 2
-theme_type_variation = &"FlatButton"
-theme_override_colors/font_hover_color = Color(0.9490196, 0.9490196, 0.11372549, 1)
-theme_override_font_sizes/font_size = 24
-text = "join"
+text = "duel"
 
 [node name="quit" type="Button" parent="Menu/Buttons" unique_id=1441443313]
 layout_mode = 2
@@ -74,6 +67,5 @@ color = Color(0, 0, 0, 1)
 
 [node name="Node" type="Node" parent="." unique_id=1403477519]
 
-[connection signal="pressed" from="Menu/Buttons/host" to="." method="_on_host_pressed"]
-[connection signal="pressed" from="Menu/Buttons/join" to="." method="_on_join_pressed"]
+[connection signal="pressed" from="Menu/Buttons/duel" to="." method="_on_duel_pressed"]
 [connection signal="pressed" from="Menu/Buttons/quit" to="." method="_on_quit_pressed"]

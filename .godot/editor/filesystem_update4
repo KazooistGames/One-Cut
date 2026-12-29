@@ -13,3 +13,8 @@ res://Scenes/Title/Title.gd
 res://Scenes/Map/Tile/tile.gd
 res://Scenes/Session/network_steam.gd
 res://Scenes/Guy/Guy.gd
+res://Scenes/LocalInterface/LocalInterface.tscn
+res://Scenes/World/World.tscn
+res://Scenes/Instance/instance.gd
+res://Scenes/Instance/Hub.gd
+res://_resources/logo.png

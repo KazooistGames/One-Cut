@@ -2,7 +2,7 @@ extends Node2D
 
 '''
 Encapsulates map and character lifecycle.
-Provides clean API for server-level logic and ensures proper replication to clients.
+Provides server-level logic and game-domain specific map generation
 '''
 
 signal built
@@ -22,7 +22,7 @@ func _ready() -> void:
 	spawner.spawn_function = _spawn_guy
 	spawner.despawned.connect(_free_guy)
 	
-func build_map(chunk_size : Vector2i, rng_seed : int, frontier_moves : Array = [], padding : Dictionary = {}):
+func build_map(chunk_size : Vector2i, rng_seed : int, frontier_moves : Array = [], padding : Dictionary[Vector2i, Cell] = {}, margins : Dictionary[Vector2i, Cell] = {}):
 	if not multiplayer.is_server():
 		return
 	clear_barriers.rpc()
@@ -40,6 +40,8 @@ func build_map(chunk_size : Vector2i, rng_seed : int, frontier_moves : Array = [
 	for dir in padding.keys():
 		var cell :  Cell = padding[dir]
 		map.pad(dir, cell)
+	
+	#TODO: apply margins?
 	
 	#get boundaries of the map
 	var top_left = map.bounding_rect.position
@@ -59,6 +61,7 @@ func build_map(chunk_size : Vector2i, rng_seed : int, frontier_moves : Array = [
 	add_barrier.rpc(Vector2i(bottom_right.x + thickness/2, center.y), Vector2i(thickness, size.y * 2))
 	
 	built.emit()
+	
 	
 
 @rpc("authority", "call_local", "reliable")
