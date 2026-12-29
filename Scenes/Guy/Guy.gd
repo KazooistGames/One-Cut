@@ -1,8 +1,9 @@
 @tool
 class_name Guy extends CharacterBody2D
 
-const MASK = OneCut.LAYER.TERRAIN + OneCut.LAYER.OBSTACLES + OneCut.LAYER.GUY
-const DUCK_MASK = OneCut.LAYER.TERRAIN
+const MASK_BASE = OneCut.LAYER.BOUNDARY + OneCut.LAYER.TERRAIN
+const MASK =  MASK_BASE + OneCut.LAYER.OBSTACLES + OneCut.LAYER.GUY 
+const MASK_DUCK = MASK_BASE
 const DUCK_DURATION := 0.1
 const COYOTE_PERIOD := 0.1
 const BASE_ACCEL := 300
@@ -107,7 +108,7 @@ func _ready() -> void:
 	frame_rig.set_state('ready')
 	frame_rig.play()
 	stance = Stance.ready
-	
+	collision_mask = MASK
 
 func _physics_process(delta : float) -> void:	
 	_poise(delta)
@@ -388,7 +389,7 @@ func duck() -> bool:
 	if left_right != 0:
 		dash()
 	else:
-		collision_mask = DUCK_MASK
+		collision_mask = MASK_DUCK
 	return true
 	
 	
@@ -536,4 +537,13 @@ func interact():
 
 	
 func is_wallhanging() -> bool:
-	return wall_side * left_right > 0 and is_on_wall_only()
+	if not is_on_wall_only():
+		return false
+	if wall_side * left_right <= 0:
+		return false
+		
+	var wall_layer = get_last_slide_collision().get_collider().collision_layer
+	if wall_layer & OneCut.LAYER.BOUNDARY:
+		return false
+	else:
+		return true  

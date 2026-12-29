@@ -16,9 +16,10 @@ signal loaded()
 
 # collision layers:
 enum LAYER{
-	TERRAIN = 1,
-	GUY = 1 << 1,
-	OBSTACLES = 1 << 4
+	BOUNDARY = 1,
+	TERRAIN = 1 << 1,
+	OBSTACLES = 1 << 2,
+	GUY = 1 << 5,
 }
 
 enum GameState{
@@ -69,7 +70,7 @@ func go_home() -> void:
 	World.build_map(HUB_CHUNK_SIZE, randi(), [], {Vector2i.UP:Cell.Sky_Templates[0]}) 
 	for peer_id in Session.players:	
 		var harness : PlayerHarness = Session.players[peer_id]
-		var spawn : Vector2i = World.map.bounding_rect.get_center() - Vector2i(0, 1000)
+		var spawn : Vector2i = World.map.bounding_rect.get_center() - Vector2i(0, 500)
 		print(spawn)
 		harness.path_to_guy = World.create_guy(peer_id, spawn).get_path()
 	get_window().content_scale_size =  World.map.raw_chunk_size

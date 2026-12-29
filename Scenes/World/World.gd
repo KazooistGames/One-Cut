@@ -10,11 +10,11 @@ signal reset
 
 ## all_guys assigned mapped by ID (typically player/peer_id)
 var all_guys : Dictionary[int, Guy] = {}
+var boundaries : Array[StaticBody2D] = []
 
 ## actual map we have built right now
 @onready var map : Map = $Map
 @onready var guy_prefab := preload("res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn") 
-
 ## MultiplayerSpawner for characters
 @onready var spawner : MultiplayerSpawner = $MultiplayerSpawner
 
@@ -25,7 +25,7 @@ func _ready() -> void:
 func build_map(chunk_size : Vector2i, rng_seed : int, frontier_moves : Array = [], padding : Dictionary = {}):
 	if not multiplayer.is_server():
 		return
-	
+	clear_barriers.rpc()
 	map.clear_chunks()
 	reset.emit()
 	map.chunk_size = chunk_size
@@ -40,9 +40,51 @@ func build_map(chunk_size : Vector2i, rng_seed : int, frontier_moves : Array = [
 	for dir in padding.keys():
 		var cell :  Cell = padding[dir]
 		map.pad(dir, cell)
-		
+	
+	#get boundaries of the map
+	var top_left = map.bounding_rect.position
+	var bottom_right = map.bounding_rect.end
+	var size = map.bounding_rect.size
+	var center = map.bounding_rect.get_center()
+	var thickness = Cell.SIZE.x # cells are squares, pick arbitrary side
+	
+	## we multiply the longest side by 2 so that people cant easily escape the map
+	#bottom boundary
+	#add_barrier(Vector2i(center.x, bottom_right.y + thickness/2), Vector2i(size.x * 2, thickness))
+	#left boundary
+	@warning_ignore("integer_division")
+	add_barrier.rpc(Vector2i(top_left.x - thickness/2, center.y), Vector2i(thickness, size.y * 2))
+	#right boundary
+	@warning_ignore("integer_division")
+	add_barrier.rpc(Vector2i(bottom_right.x + thickness/2, center.y), Vector2i(thickness, size.y * 2))
+	
 	built.emit()
+	
 
+@rpc("authority", "call_local", "reliable")
+func add_barrier(pos : Vector2i, size : Vector2i,):
+	#create static body colliders
+	var body := StaticBody2D.new()
+	var collider := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = size
+	collider.shape = shape
+	body.collision_layer = OneCut.LAYER.BOUNDARY
+	body.collision_mask = OneCut.LAYER.GUY
+	body.add_child(collider)
+	body.position = pos
+	add_child(body)
+	#size colliders appropriately
+	#position colliders
+	#configure colliders
+	return
+	
+@rpc("authority", "call_local", "reliable")
+func clear_barriers():
+	for body : StaticBody2D in boundaries:
+		body.queue_free()	
+	boundaries.clear()
+	return
 
 func get_spawn_point() -> Vector2i:
 	@warning_ignore("integer_division")

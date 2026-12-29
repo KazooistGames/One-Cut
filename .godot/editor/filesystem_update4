@@ -12,3 +12,4 @@ res://Scenes/Map/Cell/cell.gd
 res://Scenes/Title/Title.gd
 res://Scenes/Map/Tile/tile.gd
 res://Scenes/Session/network_steam.gd
+res://Scenes/Guy/Guy.gd
