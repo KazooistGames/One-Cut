@@ -32,7 +32,7 @@ func _process(delta: float) -> void:
 	else:
 		idle_timer += delta
 		
-	if menu.visible:
+	if menu.visible and harness:
 		harness.held_mask = 0
 		return
 
@@ -40,7 +40,7 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 
 
-	if OneCut.is_loading():
+	if OneCut.is_loading() or OneCut.is_booting():
 		return	
 	elif event.is_action_pressed("escape"):
 		toggle_menu()
@@ -101,7 +101,7 @@ func toggle_menu(value = null):
 
 func _on_quit_pressed() -> void:
 	toggle_menu(false)
-	if OneCut.is_playing():
+	if OneCut.is_dueling():
 		Session.leave_session()
 	else: 
 		OneCut.quit()

@@ -26,8 +26,8 @@ func _ready():
 	multiplayer.peer_disconnected.connect(_on_multiplayer_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_multiplayer_connected_to_server)
 	multiplayer.server_disconnected.connect(_on_multiplayer_server_disconnected)
-	spawner.spawn_function = add_harness
-	spawner.despawned.connect(remove_harness)
+	spawner.spawn_function = _spawn_harness
+	spawner.despawned.connect(_free_harness)
 	
 	
 func start_local():
@@ -122,11 +122,10 @@ func _on_multiplayer_server_disconnected():
 	leave()
 	
 
-func add_harness(data) -> PlayerHarness:
-	#asserts the servers record of the current session state
-	#builds player harness
+func _spawn_harness(data) -> PlayerHarness:
 	var new_harness : PlayerHarness = harness_prefab.instantiate()
 	var peer_id = data['peer_id']
+	print("%s: spawning harness %s" % [multiplayer.get_unique_id(), peer_id])
 	new_harness.name = "Harness_%s" % peer_id
 	new_harness.set_multiplayer_authority(peer_id)
 	if peer_id == multiplayer.get_unique_id():
@@ -136,7 +135,8 @@ func add_harness(data) -> PlayerHarness:
 	return new_harness
 
 
-func remove_harness(peer_id : int):
+func _free_harness(peer_id : int):
+	print("%s: freeing harness %s" % [multiplayer.get_unique_id(), peer_id])
 	var harness := players[peer_id]
 	players.erase(peer_id)
 	if not is_instance_valid(harness):

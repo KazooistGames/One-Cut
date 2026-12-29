@@ -11,3 +11,4 @@ res://Scenes/LocalInterface/Camera/GameplayCamera.gd
 res://Scenes/Map/Cell/cell.gd
 res://Scenes/Title/Title.gd
 res://Scenes/Map/Tile/tile.gd
+res://Scenes/Session/network_steam.gd

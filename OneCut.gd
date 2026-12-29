@@ -7,8 +7,8 @@ Core module. Primary game session lifecycle lives here.
 #TODO: map/scene management based on Session lifecycle signals
 
 const MAX_PLAYERS := 2
-
 const HUB_CHUNK_SIZE := Vector2i(12, 4)
+const HUB_IDLE_TIMEOUT := 15.0
 
 signal loading()
 signal loaded()
@@ -48,8 +48,9 @@ func _ready():
 func _process(_delta: float) -> void:
 	if is_home():
 		LocalInterface.camera.fixed_spot = World.map.raw_chunk_size / 2
-		if LocalInterface.idle_timer >= 10.0:
+		if LocalInterface.idle_timer >= HUB_IDLE_TIMEOUT:
 			LocalInterface.camera.fixed_spot.y -= World.map.raw_chunk_size.y
+
 
 func go_home() -> void:
 	if is_home():
@@ -61,20 +62,25 @@ func go_home() -> void:
 
 	LocalInterface.fade_out()
 	await LocalInterface.faded_out	
-	
 	_state = GameState.loading
 	loading.emit()
 	
 	Session.start_local()
 	World.build_map(HUB_CHUNK_SIZE, randi(), [], {Vector2i.UP:Cell.Sky_Templates[0]}) 
+	for peer_id in Session.players:	
+		var harness : PlayerHarness = Session.players[peer_id]
+		var spawn : Vector2i = World.map.bounding_rect.get_center() - Vector2i(0, 1000)
+		print(spawn)
+		harness.path_to_guy = World.create_guy(peer_id, spawn).get_path()
 	get_window().content_scale_size =  World.map.raw_chunk_size
 	LocalInterface.camera.global_position = World.map.raw_chunk_size / 2
 	LocalInterface.camera.fixed = true
-	
+	LocalInterface.toggle_menu(false)
+	LocalInterface.idle_timer = HUB_IDLE_TIMEOUT
 	_state = GameState.home
 	loaded.emit()
-	
 	LocalInterface.fade_in()
+	await LocalInterface.faded_in
 
 
 func quit() -> void:

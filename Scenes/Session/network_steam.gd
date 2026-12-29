@@ -48,8 +48,6 @@ func _ready() -> void:
 			print("Command line lobby ID: %s" % lobby_id)
 			join_p2p(lobby_id)
 
-
-	
 func _process(_delta) -> void:
 	if Steam.get_steam_init_result()['status'] == 0:
 		Steam.run_callbacks()
