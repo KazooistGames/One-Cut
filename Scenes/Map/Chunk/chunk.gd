@@ -117,9 +117,11 @@ func set_cell(coord : Vector2i, cell : Cell, propagate := true, pin := false):
 
 
 func refresh_tile(coord : Vector2i):
-	grid_tiles[coord].queue_free()
+	if is_instance_valid(grid_tiles.get(coord)):
+		grid_tiles[coord].queue_free()
 	var tile : Tile = load("res://Scenes/Map/Tile/tile.tscn").instantiate()
 	tile.apply(self, coord)
+	add_child(tile)
 	grid_tiles[coord] = tile
 
 # --- Propagation ---
@@ -209,10 +211,7 @@ func tile_over():
 	for x in range(-1, size.x):
 		for y in range(-1, size.y):
 			var coord := Vector2i(x, y)
-			var new_tile : Tile = tile_prefab.instantiate()
-			new_tile.apply(self, coord)
-			add_child(new_tile)
-			grid_tiles[coord] = new_tile
+			refresh_tile(coord)
 	tiled.emit()
 
 func toggle_tiles():

@@ -101,6 +101,7 @@ func _correlate_cell_code(chunk : Chunk, coord : Vector2i) -> String:
 			Cell.Biomes.ground:
 				return 'd'
 	else:
+		#print(World.map.all_chunks.find_key(chunk), coord)
 		return '_'
 	return '*'
 

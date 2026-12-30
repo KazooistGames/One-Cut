@@ -2,7 +2,7 @@ class_name Instance_Duel extends Instance
 
 
 const GAMEPLAY_RESOLUTION := Vector2i(480, 270)
-const DUEL_CHUNK_SIZE := Vector2i(4, 3)
+const DUEL_CHUNK_SIZE := Vector2i(6, 3)
 
 
 func _physics_process(delta: float) -> void:
@@ -30,10 +30,10 @@ func server_build():
 		Vector2i.UP: Cell.Sky_Templates[0],
 		Vector2i.LEFT: Cell.Sky_Templates[0],
 		Vector2i.RIGHT: Cell.Sky_Templates[0],
-		#Vector2i.DOWN: Cell.Ground_Templates[0],
+		Vector2i.DOWN: Cell.Ground_Templates[0],
 		}
 	var frontier_moves: Array[Vector2i] = []
-	for i in range(3):
+	for i in range(2):
 		var dir = Chunk.DIRECTIONS.pick_random()
 		frontier_moves.append(dir)
 	World.build_map(DUEL_CHUNK_SIZE, randi(), frontier_moves, padding) 

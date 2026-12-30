@@ -4,3 +4,4 @@ res://Scenes/Map/Tile/tile.gd
 res://Scenes/PlayerHarness/PlayerHarness.gd
 res://Scenes/Map/map.gd
 res://Scenes/Map/Chunk/chunk.gd
+res://Scenes/Instance/Duel.gd
