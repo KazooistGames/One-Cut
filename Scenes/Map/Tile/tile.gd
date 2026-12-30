@@ -117,5 +117,3 @@ func toggle_visibility():
 	else:
 		background.visible = true
 		foreground.visible = true
-
-	
