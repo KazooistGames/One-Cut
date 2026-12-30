@@ -17,10 +17,10 @@ var chunk_size := Vector2i(4, 3)
 var all_chunks : Dictionary[Vector2i, Chunk] = {}
 var chunk_box : Node2D
 
+
 var raw_chunk_size: Vector2i:
 	get():
 		return chunk_size * Cell.SIZE
-
 
 var bounding_rect: Rect2i:
 	get():
@@ -239,3 +239,26 @@ func get_chunk_center(coords : Vector2i) -> Vector2i:
 	var local_offset := raw_chunk_size / 2
 	return global_offset + local_offset
 	
+	
+func get_cell(chunk: Chunk, coords: Vector2i) -> Cell:
+	# 1. Fast path: coordinate is inside the current chunk
+	if chunk.grid_cells.has(coords):
+		return chunk.grid_cells[coords]
+	
+	# 2. Calculate how many chunks away this coordinate is (handles negative coords)
+	var chunk_offset := Vector2i(
+		floori(float(coords.x) / chunk_size.x),
+		floori(float(coords.y) / chunk_size.y)
+	)
+	var target_chunk_coords: Vector2i = all_chunks.find_key(chunk) + chunk_offset
+	
+	# 3. Check if the neighboring chunk exists and return its local cell
+	var target_chunk: Chunk = all_chunks.get(target_chunk_coords, null)
+	if target_chunk != null:
+		var local_coords := Vector2i(
+			posmod(coords.x, chunk_size.x),
+			posmod(coords.y, chunk_size.y)
+		)
+		return target_chunk.grid_cells.get(local_coords, null)
+		
+	return null

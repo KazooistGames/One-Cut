@@ -126,16 +126,6 @@ func _fail(err: Error) -> Error:
 	return err
 
 
-
-func _spawn_harness(data) -> PlayerHarness:
-	var peer_id: int = data.peer_id
-	var harness: PlayerHarness = harness_prefab.instantiate()
-	harness.name = "Harness_%s" % peer_id
-	harness.set_multiplayer_authority(peer_id)
-	harness.ready.connect(_register.bind(peer_id, harness), CONNECT_ONE_SHOT)
-	harness.tree_exiting.connect(_unregister.bind(peer_id))
-	return harness
-
 func _register(peer_id: int, harness: PlayerHarness) -> void:
 	players[peer_id] = harness
 	if peer_id == multiplayer.get_unique_id():
@@ -149,6 +139,17 @@ func _unregister(peer_id: int) -> void:
 		LocalInterface.harness = null
 	players.erase(peer_id)
 	player_left.emit(peer_id)
+
+
+func _spawn_harness(data) -> PlayerHarness:
+	var peer_id: int = data.peer_id
+	print("%s: building harness %s" % [multiplayer.get_unique_id(), peer_id])
+	var harness: PlayerHarness = harness_prefab.instantiate()
+	harness.name = "Harness_%s" % peer_id
+	harness.set_multiplayer_authority(peer_id)
+	harness.ready.connect(_register.bind(peer_id, harness), CONNECT_ONE_SHOT)
+	harness.tree_exiting.connect(_unregister.bind(peer_id))
+	return harness
 
 func _free_harness(peer_id : int):
 	print("%s: freeing harness %s" % [multiplayer.get_unique_id(), peer_id])

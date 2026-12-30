@@ -1,5 +1,7 @@
 class_name Instance_Duel extends Instance
 
+
+const GAMEPLAY_RESOLUTION := Vector2i(480, 270)
 const DUEL_CHUNK_SIZE := Vector2i(4, 3)
 
 
@@ -11,7 +13,7 @@ func _physics_process(delta: float) -> void:
 		
 
 func client_setup():
-	get_window().content_scale_size =  World.map.raw_chunk_size
+	get_window().content_scale_size = GAMEPLAY_RESOLUTION
 	LocalInterface.camera.global_position = Vector2i.ZERO
 	LocalInterface.toggle_menu(false)
 
@@ -26,9 +28,9 @@ func client_setup():
 func server_build():
 	var padding: Dictionary[Vector2i, Cell] = {
 		Vector2i.UP: Cell.Sky_Templates[0],
-		Vector2i.DOWN: Cell.Ground_Templates[0],
 		Vector2i.LEFT: Cell.Sky_Templates[0],
 		Vector2i.RIGHT: Cell.Sky_Templates[0],
+		#Vector2i.DOWN: Cell.Ground_Templates[0],
 		}
 	var frontier_moves: Array[Vector2i] = []
 	for i in range(3):

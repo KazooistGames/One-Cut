@@ -6,6 +6,7 @@ Core module. Primary game session lifecycle lives here.
  
 #TODO: map/scene management based on Session lifecycle signals
 
+
 const MAX_PLAYERS := 2
 const DUEL_IDLE_TIMEOUT := 60.0
 

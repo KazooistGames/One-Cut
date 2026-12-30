@@ -211,6 +211,7 @@ func tile_over():
 			var coord := Vector2i(x, y)
 			var new_tile : Tile = tile_prefab.instantiate()
 			new_tile.apply(self, coord)
+			add_child(new_tile)
 			grid_tiles[coord] = new_tile
 	tiled.emit()
 

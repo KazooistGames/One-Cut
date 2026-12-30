@@ -18,40 +18,42 @@ var boundaries : Array[StaticBody2D] = []
 ## MultiplayerSpawner for characters
 @onready var spawner : MultiplayerSpawner = $MultiplayerSpawner
 
+
 func _ready() -> void:
 	spawner.spawn_function = _spawn_guy
 	map.completed.connect(_on_map_completed)
 	
+	
 func build_map(chunk_size: Vector2i, rng_seed: int, frontier_moves: Array = [], padding: Dictionary[Vector2i, Cell] = {}) -> void:
 	assert(multiplayer.is_server())
-	map.clear_chunks()
-	reset.emit()
-
+	clear()
 	map.chunk_size = chunk_size
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
-
 	var frontier := Vector2i.ZERO
 	map.create_chunk(frontier, rng.randi())
 	for direction in frontier_moves:
 		frontier = map.extrude_chunk(frontier, direction, rng.randi())
 	for dir in padding:
 		map.pad(dir, padding[dir])
-
 	map.complete.rpc()
 
-	
+
 func _on_map_completed() -> void:
 	_clear_barriers()
 	var rect := map.bounding_rect
 	var thickness := Cell.SIZE.x
 	var size := Vector2i(thickness, rect.size.y * 2)
+	var x := rect.get_center().x
 	var y := rect.get_center().y
 	@warning_ignore("integer_division")
 	_add_barrier(Vector2i(rect.position.x - thickness / 2, y), size)
 	@warning_ignore("integer_division")
 	_add_barrier(Vector2i(rect.end.x + thickness / 2, y), size)
-		
+	@warning_ignore("integer_division")
+	_add_barrier(Vector2i(x, rect.end.y + thickness /2), Vector2i(rect.size.x * 2, thickness))
+	
+	
 # server or offline: empty the world, e.g. when going home
 func clear() -> void:
 	for id in all_guys.keys():
@@ -99,12 +101,14 @@ func destroy_guy(id: int) -> void:
 		var guy := all_guys[id]
 		guy.get_parent().remove_child(guy)  # frees up the name right away
 		guy.queue_free()
-		
+		print("%s: freeing guy %s" % [1, guy.name])
+
 
 func _spawn_guy(data: Dictionary) -> Guy:
 	var id: int = data.id
 	var guy: Guy = guy_prefab.instantiate()
 	guy.name = "Guy_%s" % id
+	print("%s: spawning guy %s" % [get_multiplayer_authority(), guy.name])
 	guy.position = data.position
 	all_guys[id] = guy
 	guy.tree_exiting.connect(func():

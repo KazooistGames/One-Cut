@@ -20,7 +20,6 @@ enum Action {
 @export var press_seq: int = 0
 @export var path_to_guy: NodePath = ''
 
-			
 var _prev_held_mask: int = 0
 var _seen_press_seq: int = 0
 
@@ -32,7 +31,6 @@ var just_released_mask: int = 0
 func _physics_process(_delta: float) -> void:
 	var guy = get_node_or_null(path_to_guy)
 	if guy:
-		#print(held_mask)
 		# Detect edges across all buttons at once
 		just_pressed_mask = held_mask & ~_prev_held_mask
 		just_released_mask = ~held_mask & _prev_held_mask
