@@ -134,6 +134,8 @@ func _handle_player_left(player_id : int):
 	#assert(player_id != multiplayer.get_unique_id())
 	if player_id == multiplayer.get_unique_id():
 		LocalInterface.player = null
+	if is_multiplayer_authority():
+		World.destroy_guy(player_id)
 
 
 func _handle_guy_spawn(id : int, guy : Guy):

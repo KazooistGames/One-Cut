@@ -5,6 +5,8 @@ Provides chunk generation and editing API.
 Handles replication.
 '''
 
+const CORNERS: Array[Vector2i] = [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]
+
 signal synced      # client: the snapshot has been built
 signal completed   # server: the map is safe to send
 
@@ -17,11 +19,12 @@ var chunk_size := Vector2i(4, 3)
 var all_chunks : Dictionary[Vector2i, Chunk] = {}
 var chunk_box : Node2D
 
+var all_tiles: Dictionary[Vector2i, Tile] = {}
+
 
 var raw_chunk_size: Vector2i:
 	get():
 		return chunk_size * Cell.SIZE
-
 
 var bounding_rect: Rect2i:
 	get():
@@ -50,7 +53,7 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug"):
 		for chunk in all_chunks.values():
-			chunk.toggle_tiles()
+			toggle_tiles()
 
 
 ## server side data-creation, used to seed a replicated spawn
@@ -97,7 +100,7 @@ func _build_chunk(data: Dictionary) -> Chunk:
 	chunk_size = data.size
 	chunk.initialize(chunk_size)
 	for c in data.constraints:
-		chunk.add_virtual_constraint(c.coord, [Cell.Default_Templates[c.tile]], c.side)
+		chunk.add_virtual_constraint(c.coord, [Cell.Default_Templates[c.cell]], c.side)
 	for coord in data.pins:
 		chunk.set_cell(coord, Cell.Default_Templates[data.pins[coord]], true, true)
 	chunk.generate(data.seed)  # must be synchronous
@@ -105,12 +108,12 @@ func _build_chunk(data: Dictionary) -> Chunk:
 
 	all_chunks[coords] = chunk
 	apply_edits(coords)
-	chunk.ready.connect(chunk.tile_over)
 	return chunk
 
 # server: call once the whole map is built
 @rpc("authority", "call_local", "reliable")
 func complete() -> void:
+	tile_all_cells()
 	is_complete = true
 	completed.emit()
 
@@ -227,8 +230,8 @@ func build_constraints(coords : Vector2i) -> Array:
 		for across in neighbor.edge_coords(-side):
 			if neighbor.grid_cells.has(across):
 				var coord := across + side * (chunk_size - Vector2i.ONE)
-				var tile := Cell.Default_Templates.find(neighbor.grid_cells[across])
-				constraints.append({"coord": coord, "side": side, "tile": tile})
+				var cell := Cell.Default_Templates.find(neighbor.grid_cells[across])
+				constraints.append({"coord": coord, "side": side, "cell": cell})
 	return constraints
 
 
@@ -241,26 +244,47 @@ func get_chunk_center(coords : Vector2i) -> Vector2i:
 	var local_offset := raw_chunk_size / 2
 	return global_offset + local_offset
 	
-	
-func get_cell(chunk: Chunk, coords: Vector2i) -> Cell:
-	# 1. Fast path: coordinate is inside the current chunk
-	if chunk.grid_cells.has(coords):
-		return chunk.grid_cells[coords]
-	
-	# 2. Calculate how many chunks away this coordinate is (handles negative coords)
-	var chunk_offset := Vector2i(
-		floori(float(coords.x) / chunk_size.x),
-		floori(float(coords.y) / chunk_size.y)
-	)
-	var target_chunk_coords: Vector2i = all_chunks.find_key(chunk) + chunk_offset
-	
-	# 3. Check if the neighboring chunk exists and return its local cell
-	var target_chunk: Chunk = all_chunks.get(target_chunk_coords, null)
-	if target_chunk != null:
-		var local_coords := Vector2i(
-			posmod(coords.x, chunk_size.x),
-			posmod(coords.y, chunk_size.y)
-		)
-		return target_chunk.grid_cells.get(local_coords, null)
+func get_global_cell(pos: Vector2i) -> Cell:
+	var chunk_pos := Vector2i((Vector2(pos) / Vector2(chunk_size)).floor())
+	var chunk: Chunk = all_chunks.get(chunk_pos)
+	if chunk == null:
+		return null
+	return chunk.grid_cells.get(pos - chunk_pos * chunk_size)
+
+func refresh_tile(pos: Vector2i) -> void:
+	if all_tiles.has(pos):
+		all_tiles[pos].queue_free()
+	var tile: Tile = preload("res://Scenes/Map/Tile/tile.tscn").instantiate()
+	tile.apply(pos)
+	add_child(tile)
+	all_tiles[pos] = tile
+
+### Tiles just one chunk, doing its best on borders. Can cause overlap or improper rendering if adjacent chunks are tiled this way. Prefer using tile_all_cells().
+#func tile_chunk(chunk_pos: Vector2i) -> void:
+	#var origin := chunk_pos * chunk_size
+	#for x in range(-1, chunk_size.x):
+		#for y in range(-1, chunk_size.y):
+			#refresh_tile(origin + Vector2i(x, y))
+
+## Tiles over every cell in a chunk agnostic way - should lead to most accurate, 1-for-1 render.
+func tile_all_cells() -> void:
+	clear_all_tiles()
+	var positions := {}  # used as a set, so duplicates collapse
+	for chunk_pos in all_chunks:
+		for local in all_chunks[chunk_pos].grid_cells:
+			var cell_pos: Vector2i = chunk_pos * chunk_size + local
+			for corner in CORNERS:
+				positions[cell_pos - corner] = true
+
+	for pos in positions:
+		refresh_tile(pos)
 		
-	return null
+func clear_all_tiles() -> void:
+	for tile : Tile in all_tiles.values():
+		tile.queue_free()
+	all_tiles.clear()
+		
+		
+func toggle_tiles():
+	for coord in all_tiles:
+		all_tiles[coord].toggle_visibility()

@@ -9,7 +9,7 @@ const DEBUG := true
 signal player_joined(peer_id)
 signal player_left(peer_id)
 
-signal created()
+signal started()
 signal joined()
 signal left()
 signal failed()
@@ -41,7 +41,7 @@ func _ready():
 func start_local() -> Error:
 	_reset()
 	spawner.spawn({'peer_id' = 1})
-	created.emit()
+	started.emit()
 	return OK
 	
 		
@@ -52,7 +52,7 @@ func try_host() -> Error:
 		start_local()
 		return err
 	spawner.spawn({'peer_id' = 1})
-	created.emit()
+	started.emit()
 	return OK
 		
 
@@ -64,7 +64,10 @@ func try_join(ip := "127.0.0.1", timeout := 3.0) -> Error:
 	if not err:
 		var deadline: Signal = get_tree().create_timer(timeout).timeout
 		var gate := InterruptGate.new([
-			joined, multiplayer.connection_failed, _resetting, deadline])
+			joined, 
+			multiplayer.connection_failed, 
+			_resetting, 
+			deadline])
 		var result = await gate.wait()
 		if attempt != _attempt:
 			return ERR_SKIP
@@ -81,7 +84,7 @@ func start_public():
 	var error : Error = await network_steam.host_p2p(session_data)
 	if error == OK:
 		spawner.spawn({'peer_id' = 1,'session_seed' = randi()})
-		created.emit()
+		started.emit()
 
 
 func find_public():

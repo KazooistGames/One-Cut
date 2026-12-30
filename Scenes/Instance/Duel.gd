@@ -17,16 +17,11 @@ func client_setup():
 	get_window().content_scale_size = GAMEPLAY_RESOLUTION
 	LocalInterface.camera.global_position = Vector2i.ZERO
 	LocalInterface.camera.scroll_speeds = Vector2.ONE * 15
-	LocalInterface.camera.y_deadband.latch_delay = 0.5
+	LocalInterface.camera.y_deadband.latch_delay = 0.25
 	LocalInterface.camera.y_deadband.unlatch_delay = 3
-	LocalInterface.camera.y_deadband.span = Guy.JUMP_BASE_HEIGHT * 2 + 1
+	LocalInterface.camera.y_deadband.span = Guy.JUMP_BASE_HEIGHT * 3 + 1
 
 	OneCut.quit_function = func(): OneCut.go_home()
-	
-	var logo = Sprite2D.new()
-	logo.texture = load("res://_resources/logo.png")
-	logo.global_position = World.map.get_chunk_center(Vector2i.UP)
-	add_child(logo)
 	
 	
 func server_build():

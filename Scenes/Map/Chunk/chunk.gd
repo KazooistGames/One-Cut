@@ -7,14 +7,14 @@ const DIRECTIONS : Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT,
 signal collapsed_cell
 signal initialized
 signal generated(success: bool)
-signal tiled
+#signal tiled
 
 var size := Vector2i.ZERO
 var pinned_cells : Dictionary[Vector2i, Cell]
 var cell_templates : Array[Cell] = Cell.Default_Templates
 var grid_cells : Dictionary[Vector2i, Cell]
 var grid_candidates : Dictionary[Vector2i, Array]
-var grid_tiles : Dictionary[Vector2i, Tile]
+#var grid_tiles : Dictionary[Vector2i, Tile]
 var virtual_constraints : Dictionary[Vector2i, Array]
 var entropy_propagation_queue : Array[Vector2i] = []
 var contradictions := 0
@@ -42,7 +42,7 @@ func initialize(new_size : Vector2i, offset := Vector2i.ZERO):
 		child.queue_free()
 	grid_cells.clear()
 	grid_candidates.clear()
-	grid_tiles.clear()
+	#grid_tiles.clear()
 	virtual_constraints.clear()
 	entropy_propagation_queue.clear()
 	pinned_cells.clear()
@@ -60,6 +60,8 @@ func init_cell(coordinates : Vector2i):
 func generate(rng_seed : int):
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
+	total_contradictions = 0
+	contradictions = 0
 	repropagate()
 	while grid_cells.size() < grid_candidates.size():
 		if total_contradictions > MAX_CONTRADICTIONS:
@@ -106,23 +108,23 @@ func set_cell(coord : Vector2i, cell : Cell, propagate := true, pin := false):
 	grid_candidates[coord] = [cell]
 	if pin:
 		pinned_cells[coord] = cell
-	if grid_tiles.has(coord):
-		refresh_tile(coord)
+	#if grid_tiles.has(coord):
+		#refresh_tile(coord)
 	if propagate:
 		queue_neighbors(coord)
 		if grid_cells.size() == grid_candidates.size():
 			collapsed_cell.emit()
 			
-	#cell.render(self, coord * Cell.SIZE)
+	cell.render(self, coord * Cell.SIZE)
 
 
-func refresh_tile(coord : Vector2i):
-	if is_instance_valid(grid_tiles.get(coord)):
-		grid_tiles[coord].queue_free()
-	var tile : Tile = load("res://Scenes/Map/Tile/tile.tscn").instantiate()
-	tile.apply(self, coord)
-	add_child(tile)
-	grid_tiles[coord] = tile
+#func refresh_tile(coord : Vector2i):
+	#if is_instance_valid(grid_tiles.get(coord)):
+		#grid_tiles[coord].queue_free()
+	#var tile : Tile = load("res://Scenes/Map/Tile/tile.tscn").instantiate()
+	#tile.apply(self, coord)
+	#add_child(tile)
+	#grid_tiles[coord] = tile
 
 # --- Propagation ---
 
@@ -205,18 +207,16 @@ func repropagate():
 
 # --- Tiles ---
 
-func tile_over():
-	#var tile_prefab := load("res://Scenes/Map/Tile/tile.tscn")
-	# starts from -1 so that we always tile over the leading-edge cells
-	for x in range(-1, size.x):
-		for y in range(-1, size.y):
-			var coord := Vector2i(x, y)
-			refresh_tile(coord)
-	tiled.emit()
+#func tile_over():
+	##var tile_prefab := load("res://Scenes/Map/Tile/tile.tscn")
+	## starts from -1 so that we always tile over the leading-edge cells
+	#for x in range(-1, size.x):
+		#for y in range(-1, size.y):
+			#var coord := Vector2i(x, y)
+			#refresh_tile(coord)
+	#tiled.emit()
 
-func toggle_tiles():
-	for coord in grid_tiles:
-		grid_tiles[coord].toggle_visibility()
+
 
 
 # --- Tiles ---

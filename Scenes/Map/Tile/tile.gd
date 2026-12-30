@@ -15,9 +15,9 @@ static var PrefabBackgrounds : Dictionary[String, CompressedTexture2D] = {} :
 		return PrefabBackgrounds
 
 static func get_all_Prefabs(path: String) -> Dictionary[String, CompressedTexture2D]:
-	assert(DirAccess.dir_exists_absolute(path), "Path does not exist: " + path)
+	assert(ResourceLoader.list_directory(path), "Path does not exist: " + path)
 	var results : Dictionary[String, CompressedTexture2D] = {}
-	var files = DirAccess.get_files_at(path)
+	var files = ResourceLoader.list_directory(path)
 	
 	for file in files:
 		# Skip Godot import files and only process recognized image extensions
@@ -41,16 +41,14 @@ var foreground : Sprite2D
 var background : Sprite2D
 
 
-func apply(chunk : Chunk, top_left_coord : Vector2i):
+func apply(top_left_coord: Vector2i):  # now a global cell coordinate
 	signature = ''
-	signature += _correlate_cell_code(chunk, top_left_coord)
-	signature += _correlate_cell_code(chunk, top_left_coord + Vector2i.RIGHT)
-	signature += _correlate_cell_code(chunk, top_left_coord + Vector2i.DOWN)
-	signature += _correlate_cell_code(chunk, top_left_coord + Vector2i.RIGHT + Vector2i.DOWN)
+	for corner in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
+		signature += _correlate_cell_code(top_left_coord + corner)
 	
 	# build background
 	if not PrefabBackgrounds.has(signature):
-		push_error("missing signature for background: " + signature)
+		push_error("missing texture for background: %s (%s)" % [signature, top_left_coord])
 		return
 	background = Sprite2D.new()
 	add_child(background)
@@ -58,7 +56,7 @@ func apply(chunk : Chunk, top_left_coord : Vector2i):
 	
 	# build foreground
 	if not PrefabForegrounds.has(signature):
-		push_error("missing signature for foreground: " + signature)
+		push_error("missing texture for foreground: %s (%s)" % [signature, top_left_coord])
 		return
 	foreground = Sprite2D.new()
 	add_child(foreground)
@@ -86,13 +84,12 @@ func apply(chunk : Chunk, top_left_coord : Vector2i):
 		collision_polygon.polygon = poly
 		body.add_child(collision_polygon)
 		collision_polygon.set_owner(self)
-		collision_polygon.position -= Vector2(foreground.texture.get_image().get_size() / 2.0)
+		collision_polygon.position -= foreground.texture.get_size() / 2.0
 	position = (top_left_coord * Cell.SIZE) + Cell.SIZE
 	
 	
-func _correlate_cell_code(chunk : Chunk, coord : Vector2i) -> String:
-	#TODO: keep an eye on this, its a contrived link and bad architecture
-	var cell : Cell = World.map.get_cell(chunk, coord)
+func _correlate_cell_code(coord: Vector2i) -> String:
+	var cell: Cell = World.map.get_global_cell(coord)
 	if is_instance_valid(cell):
 		match cell.Tag:
 			Cell.Biomes.sky:
