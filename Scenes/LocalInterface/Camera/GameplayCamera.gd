@@ -33,10 +33,10 @@ func _ready():
 func _physics_process(delta: float) -> void:
 	
 	# Set standard increment before deadbanding and accounting for overshoot
-	var offset: Vector2 = target_position - global_position
-	var speed: Vector2 = scroll_speeds + abs(offset) * OFFSET_SPEED_SCALAR
+	var target_offset: Vector2 = target_position - global_position
+	var speed: Vector2 = scroll_speeds + abs(target_offset) * OFFSET_SPEED_SCALAR
 	
-	var increment: Vector2 = speed * offset.sign() * delta
+	var increment: Vector2 = speed * target_offset.sign() * delta
 	
 	# X target-correction
 	if is_instance_valid(x_deadband):
@@ -44,16 +44,16 @@ func _physics_process(delta: float) -> void:
 		x_deadband.zero = target_position.x
 		if x_deadband.latch:
 			increment.x = 0
-		elif abs(increment.x) > abs(offset.x):
-			increment.x = offset.x
+		elif abs(increment.x) > abs(target_offset.x):
+			increment.x = target_offset.x
 			
 	# Y target-correction
 	if is_instance_valid(y_deadband):
 		y_deadband.zero = target_position.y
 		if y_deadband.latch:
 			increment.y = 0
-		elif abs(increment.y) > abs(offset.y):
-			increment.y = offset.y
+		elif abs(increment.y) > abs(target_offset.y):
+			increment.y = target_offset.y
 		
 	# Final increment
 	global_position += increment

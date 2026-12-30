@@ -27,7 +27,6 @@ func _ready() -> void:
 	
 func build_map(chunk_size: Vector2i, rng_seed: int, frontier_moves: Array = [], padding: Dictionary[Vector2i, Cell] = {}) -> void:
 	assert(multiplayer.is_server())
-	clear()
 	map.chunk_size = chunk_size
 	var rng := RandomNumberGenerator.new()
 	rng.seed = rng_seed
@@ -111,14 +110,15 @@ func _spawn_guy(data: Dictionary) -> Guy:
 	print("%s: spawning guy %s" % [get_multiplayer_authority(), guy.name])
 	guy.position = data.position
 	all_guys[id] = guy
-	guy.tree_exiting.connect(_free_guy.bind(guy), CONNECT_ONE_SHOT)
+	guy.tree_exiting.connect(_free_guy.bind(id), CONNECT_ONE_SHOT)
 	spawned_guy.emit(id, guy)
 	return guy
 		
 
-func _free_guy(node : Node):
-	print("%s: freeing guy %s" % [get_multiplayer_authority(), node.name])
-	var guy_id : int = all_guys.find_key(node)
+func _free_guy(guy_id : int):
+	var guy = all_guys.get(guy_id)
+	if is_instance_valid(guy):
+		print("%s: freeing guy %s" % [get_multiplayer_authority(), guy.name])
 	assert(all_guys.has(guy_id))
 	all_guys.erase(guy_id)	
 	return

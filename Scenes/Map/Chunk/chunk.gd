@@ -206,7 +206,7 @@ func repropagate():
 # --- Tiles ---
 
 func tile_over():
-	var tile_prefab := load("res://Scenes/Map/Tile/tile.tscn")
+	#var tile_prefab := load("res://Scenes/Map/Tile/tile.tscn")
 	# starts from -1 so that we always tile over the leading-edge cells
 	for x in range(-1, size.x):
 		for y in range(-1, size.y):

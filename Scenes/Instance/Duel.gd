@@ -6,7 +6,7 @@ const DUEL_CHUNK_SIZE := Vector2i(6, 3)
 
 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if not LocalInterface.my_guy:
 		pass
 	else:

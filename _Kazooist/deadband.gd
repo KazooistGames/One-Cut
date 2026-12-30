@@ -77,7 +77,6 @@ func _physics_process(delta: float) -> void:
 		unlatch_timer = 0.0
 		breached.emit()
 		unlatched.emit()
-		print("breach")
 	else: # unlatch after delay for eventual consistency
 		latch_timer = 0.0
 		unlatch_timer += delta

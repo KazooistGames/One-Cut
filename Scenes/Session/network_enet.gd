@@ -12,7 +12,7 @@ const PORT : int = 9999
 func _ready() -> void:
 	multiplayer.connection_failed.connect(teardown_p2p)
 	multiplayer.server_disconnected.connect(teardown_p2p)
-
+ 
 
 func host_p2p() -> Error:
 	teardown_p2p()

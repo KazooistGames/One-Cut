@@ -30,6 +30,7 @@ func _ready():
 	World.spawned_guy.connect(_handle_guy_spawn)
 	Session.player_joined.connect(_handle_player_join)
 	Session.player_left.connect(_handle_player_left)
+	Session.was_reset.connect(World.clear)
 
 #func _process(delta: float) -> void:
 	#if not LocalInterface.harness:
@@ -59,7 +60,7 @@ func duel() -> void:
 	if is_loading():
 		push_warning("Already loading something!")
 		return
-		
+	World.clear()
 	var err: Error = await Session.try_join()
 	if err and err != ERR_SKIP:
 		err = Session.try_host()
@@ -73,12 +74,14 @@ func go_home() -> void:
 	if is_loading():
 		push_warning("Already loading something!")
 		return
+
 	Session.start_local()
 	await _load_instance(Instance_Hub.new())
 
 	
 func _load_instance(next: Instance) -> void:
 	# close the curtains
+
 	_loading = true
 	LocalInterface.toggle_menu(false)
 	LocalInterface.toggle_cursor_capture(false)

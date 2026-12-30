@@ -14,7 +14,8 @@ signal joined()
 signal left()
 signal failed()
 
-signal _was_reset
+signal was_reset
+signal _resetting
 var _attempt := 0
 
 ## TODO: make this carry player and game information as needed
@@ -63,7 +64,7 @@ func try_join(ip := "127.0.0.1", timeout := 3.0) -> Error:
 	if not err:
 		var deadline: Signal = get_tree().create_timer(timeout).timeout
 		var gate := InterruptGate.new([
-			joined, multiplayer.connection_failed, _was_reset, deadline])
+			joined, multiplayer.connection_failed, _resetting, deadline])
 		var result = await gate.wait()
 		if attempt != _attempt:
 			return ERR_SKIP
@@ -111,14 +112,15 @@ func leave() -> void:
 
 func _reset() -> void:
 	_attempt += 1
-	_was_reset.emit()
+	_resetting.emit()
 	network_enet.teardown_p2p()
 	network_steam.teardown_p2p()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	for harness: PlayerHarness in all_players.values():
 		harness.get_parent().remove_child(harness)
 		harness.queue_free()
-
+	was_reset.emit()
+	
 func _fail(err: Error) -> Error:
 	push_error("session failed: %s" % error_string(err))
 	start_local()
@@ -156,7 +158,7 @@ func _unregister(peer_id: int) -> void:
 	print("%s: unregistered player %s" % [multiplayer.get_unique_id(), peer_id])
 
 func _on_connection_failed():
-	failed.emit()
+	_fail(0)
 	return
 
 
