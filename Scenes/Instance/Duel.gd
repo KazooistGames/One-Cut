@@ -10,11 +10,20 @@ func _physics_process(delta: float) -> void:
 		LocalInterface.camera.target_position = LocalInterface.my_guy.global_position
 		
 
-func setup():
-	var session_error = await Session.join_private()
-	if session_error:
-		await Session.create_private()
-		
+func client_setup():
+	get_window().content_scale_size =  World.map.raw_chunk_size
+	LocalInterface.camera.global_position = Vector2i.ZERO
+	LocalInterface.toggle_menu(false)
+
+	OneCut.quit_function = func(): OneCut.go_home()
+	
+	var logo = Sprite2D.new()
+	logo.texture = load("res://_resources/logo.png")
+	logo.global_position = World.map.get_chunk_center(Vector2i.UP)
+	add_child(logo)
+	
+	
+func server_build():
 	var padding: Dictionary[Vector2i, Cell] = {
 		Vector2i.UP: Cell.Sky_Templates[0],
 		Vector2i.DOWN: Cell.Ground_Templates[0],
@@ -32,15 +41,3 @@ func setup():
 		var spawn : Vector2i = World.map.bounding_rect.get_center() - Vector2i(0, 500)
 		print(spawn)
 		harness.path_to_guy = World.create_guy(peer_id, spawn).get_path()
-		
-	get_window().content_scale_size =  World.map.raw_chunk_size
-	LocalInterface.camera.global_position = Vector2i.ZERO
-	LocalInterface.toggle_menu(false)
-
-	OneCut.quit_function = func(): OneCut.go_home()
-	
-	var logo = Sprite2D.new()
-	logo.texture = load("res://_resources/logo.png")
-	logo.global_position = World.map.get_chunk_center(Vector2i.UP)
-	add_child(logo)
-	

@@ -6,7 +6,6 @@ const HUB_IDLE_TIMEOUT := 10.0
 var idling := false
 	
 func _process(_delta: float) -> void:
-	
 	if idling:
 		if LocalInterface.idle_timer < HUB_IDLE_TIMEOUT:
 			release_idle()
@@ -24,9 +23,24 @@ func release_idle():
 	idling = false
 
 
-func setup():
-	Session.start_local()
+func client_setup():
+	get_window().content_scale_size =  World.map.raw_chunk_size
+	LocalInterface.camera.global_position = World.map.raw_chunk_size / 2
+	LocalInterface.toggle_menu(false)
+	LocalInterface.idle_timer = HUB_IDLE_TIMEOUT
 	
+	# Keep an eye on this - it should be multiplayer safe but only because its contrived
+	var logo = Sprite2D.new()
+	logo.texture = load("res://_resources/logo_up.png")
+	logo.global_position = World.map.get_chunk_center(Vector2i.UP)
+	add_child(logo)
+	
+	OneCut.quit_function = func(): 
+		LocalInterface.fade_out()
+		await LocalInterface.faded_out
+		get_tree().quit()
+
+func server_build():
 	var padding: Dictionary[Vector2i, Cell] = {
 		Vector2i.UP: Cell.Sky_Templates[0],
 		Vector2i.DOWN: Cell.Ground_Templates[0]
@@ -39,17 +53,3 @@ func setup():
 		print(spawn)
 		harness.path_to_guy = World.create_guy(peer_id, spawn).get_path()
 		
-	get_window().content_scale_size =  World.map.raw_chunk_size
-	LocalInterface.camera.global_position = World.map.raw_chunk_size / 2
-	LocalInterface.toggle_menu(false)
-	LocalInterface.idle_timer = HUB_IDLE_TIMEOUT
-	
-	var logo = Sprite2D.new()
-	logo.texture = load("res://_resources/logo_up.png")
-	logo.global_position = World.map.get_chunk_center(Vector2i.UP)
-	add_child(logo)
-	
-	OneCut.quit_function = func(): 
-		LocalInterface.fade_out()
-		await LocalInterface.faded_out
-		get_tree().quit()

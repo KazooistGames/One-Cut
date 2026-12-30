@@ -5,11 +5,17 @@ Provides chunk generation and editing API.
 Handles replication.
 '''
 
+signal synced      # client: the snapshot has been built
+signal completed   # server: the map is safe to send
+
+var records: Array[Dictionary] = []  # spawn data for every chunk
+var is_complete := false
+# delete: var spawner
+
 var edits := {} # chunk coords -> {cell coord: template index}
 var chunk_size := Vector2i(4, 3)
 var all_chunks : Dictionary[Vector2i, Chunk] = {}
 var chunk_box : Node2D
-var spawner : MultiplayerSpawner
 
 var raw_chunk_size: Vector2i:
 	get():
@@ -32,16 +38,11 @@ var bounding_rect: Rect2i:
 		
 @onready var chunk_prefab := preload("res://Scenes/Map/Chunk/chunk.tscn")
 
+
 func _ready() -> void:
 	chunk_box = Node2D.new()
-	chunk_box.name = "ChunkBox" # names must match on all peers
+	chunk_box.name = "ChunkBox"
 	add_child(chunk_box)
-	spawner = MultiplayerSpawner.new()
-	spawner.name = "ChunkSpawner"
-	spawner.spawn_function = _spawn_chunk
-	add_child(spawner)
-	spawner.spawn_path = spawner.get_path_to(chunk_box)
-	multiplayer.peer_connected.connect(_on_peer_connected)
 
 
 #TODO: drop this when we dont need it any more
@@ -52,7 +53,7 @@ func _input(event: InputEvent) -> void:
 
 
 ## server side data-creation, used to seed a replicated spawn
-func create_chunk(coords : Vector2i, rng_seed : int, pins : Dictionary[Vector2i, Cell] = {}) -> void:
+func create_chunk(coords: Vector2i, rng_seed: int, pins: Dictionary[Vector2i, Cell] = {}) -> void:
 	assert(multiplayer.is_server())
 	if all_chunks.has(coords):
 		return
@@ -61,7 +62,7 @@ func create_chunk(coords : Vector2i, rng_seed : int, pins : Dictionary[Vector2i,
 	for coord in pins:
 		pin_data[coord] = Cell.Default_Templates.find(pins[coord])
 
-	spawner.spawn({
+	add_chunk.rpc({
 		"coords": coords,
 		"seed": rng_seed,
 		"size": chunk_size,
@@ -82,32 +83,72 @@ func extrude_chunk(origin : Vector2i, direction : Vector2i, rng_seed : int, pins
 	create_chunk(coords, rng_seed, pins)
 	return coords
 	
-func _spawn_chunk(data : Dictionary) -> Chunk:
-	print("%s: spawning chunk at Coords: %s, Seed: %s" % [
-		get_multiplayer_authority(), 
-		data['coords'], 
-		data['seed']])
-		
-	var coords : Vector2i = data.coords
-	var chunk : Chunk = chunk_prefab.instantiate()
+@rpc("authority", "call_local", "reliable")
+func add_chunk(data: Dictionary) -> void:
+	records.append(data)
+	chunk_box.add_child(_build_chunk(data))
+
+# replaces _spawn_chunk
+func _build_chunk(data: Dictionary) -> Chunk:
+	var coords: Vector2i = data.coords
+	var chunk: Chunk = chunk_prefab.instantiate()
+	chunk.name = "Chunk_%d_%d" % [coords.x, coords.y]
 	chunk_size = data.size
 	chunk.initialize(chunk_size)
 	for c in data.constraints:
 		chunk.add_virtual_constraint(c.coord, [Cell.Default_Templates[c.tile]], c.side)
 	for coord in data.pins:
 		chunk.set_cell(coord, Cell.Default_Templates[data.pins[coord]], true, true)
-	chunk.generate(data.seed) # must be synchronous
+	chunk.generate(data.seed)  # must be synchronous
 	chunk.position = coords * chunk_size * Cell.SIZE
 
 	all_chunks[coords] = chunk
 	apply_edits(coords)
 	chunk.ready.connect(chunk.tile_over)
-	chunk.tree_exiting.connect(func():
-		if all_chunks.get(coords) == chunk:
-			all_chunks.erase(coords)
-			edits.erase(coords))
 	return chunk
 
+# server: call once the whole map is built
+@rpc("authority", "call_local", "reliable")
+func complete() -> void:
+	is_complete = true
+	completed.emit()
+
+func clear_chunks() -> void:
+	_clear_all.rpc()
+
+
+@rpc("any_peer", "reliable")
+func request_snapshot() -> void:
+	if not multiplayer.is_server():
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if not is_complete:
+		await completed
+	if id in multiplayer.get_peers():  # they may have left while waiting
+		receive_snapshot.rpc_id(id, records, edits)
+
+
+@rpc("authority", "reliable")
+func receive_snapshot(new_records: Array, new_edits: Dictionary) -> void:
+	_clear_local()
+	edits = new_edits
+	for data in new_records:
+		add_chunk(data)
+	complete()
+	synced.emit()
+
+@rpc("authority", "call_local", "reliable")
+func _clear_all() -> void:
+	_clear_local()
+
+
+func _clear_local() -> void:
+	for chunk in all_chunks.values():
+		chunk.free()
+	all_chunks.clear()
+	records.clear()
+	edits.clear()
+	is_complete = false
 
 func pad(side : Vector2i, cell : Cell):
 	assert(side in Chunk.DIRECTIONS)
@@ -148,10 +189,6 @@ func margin(coords: Vector2i, side: Vector2i, template: Cell) -> void:
 
 	paint(coords, strip)
 
-func clear_chunks():
-	for chunk in all_chunks.values():
-		chunk.free()
-	all_chunks.clear()
 	
 ## Sever-level painter with ergonomic functions
 func paint(coords : Vector2i, cells : Dictionary[Vector2i, Cell]):
@@ -202,9 +239,3 @@ func get_chunk_center(coords : Vector2i) -> Vector2i:
 	var local_offset := raw_chunk_size / 2
 	return global_offset + local_offset
 	
-
-#TODO: address potential race condition for client world generation
-func _on_peer_connected(id : int):
-	if multiplayer.is_server():
-		for coords in edits:
-			apply_paint.rpc_id(id, coords, edits[coords])
