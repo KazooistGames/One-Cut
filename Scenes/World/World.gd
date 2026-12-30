@@ -7,6 +7,7 @@ Provides server-level logic and game-domain specific map generation
 #TODO: Add parallaxing system
 
 signal reset
+signal spawned_guy(id, guy)
 
 ## all_guys assigned mapped by ID (typically player/peer_id)
 var all_guys : Dictionary[int, Guy] = {}
@@ -22,7 +23,7 @@ var boundaries : Array[StaticBody2D] = []
 func _ready() -> void:
 	spawner.spawn_function = _spawn_guy
 	map.completed.connect(_on_map_completed)
-	
+
 	
 func build_map(chunk_size: Vector2i, rng_seed: int, frontier_moves: Array = [], padding: Dictionary[Vector2i, Cell] = {}) -> void:
 	assert(multiplayer.is_server())
@@ -101,7 +102,6 @@ func destroy_guy(id: int) -> void:
 		var guy := all_guys[id]
 		guy.get_parent().remove_child(guy)  # frees up the name right away
 		guy.queue_free()
-		print("%s: freeing guy %s" % [1, guy.name])
 
 
 func _spawn_guy(data: Dictionary) -> Guy:
@@ -111,9 +111,8 @@ func _spawn_guy(data: Dictionary) -> Guy:
 	print("%s: spawning guy %s" % [get_multiplayer_authority(), guy.name])
 	guy.position = data.position
 	all_guys[id] = guy
-	guy.tree_exiting.connect(func():
-		if all_guys.get(id) == guy:
-			all_guys.erase(id))
+	guy.tree_exiting.connect(_free_guy.bind(guy), CONNECT_ONE_SHOT)
+	spawned_guy.emit(id, guy)
 	return guy
 		
 

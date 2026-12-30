@@ -5,6 +5,7 @@ const GAMEPLAY_RESOLUTION := Vector2i(480, 270)
 const DUEL_CHUNK_SIZE := Vector2i(6, 3)
 
 
+
 func _physics_process(delta: float) -> void:
 	if not LocalInterface.my_guy:
 		pass
@@ -15,7 +16,10 @@ func _physics_process(delta: float) -> void:
 func client_setup():
 	get_window().content_scale_size = GAMEPLAY_RESOLUTION
 	LocalInterface.camera.global_position = Vector2i.ZERO
-	LocalInterface.toggle_menu(false)
+	LocalInterface.camera.scroll_speeds = Vector2.ONE * 15
+	LocalInterface.camera.y_deadband.latch_delay = 0.5
+	LocalInterface.camera.y_deadband.unlatch_delay = 3
+	LocalInterface.camera.y_deadband.span = Guy.JUMP_BASE_HEIGHT * 2 + 1
 
 	OneCut.quit_function = func(): OneCut.go_home()
 	
@@ -38,8 +42,8 @@ func server_build():
 		frontier_moves.append(dir)
 	World.build_map(DUEL_CHUNK_SIZE, randi(), frontier_moves, padding) 
 	
-	for peer_id in Session.players:	
-		var harness : PlayerHarness = Session.players[peer_id]
-		var spawn : Vector2i = World.map.bounding_rect.get_center() - Vector2i(0, 500)
-		print(spawn)
-		harness.path_to_guy = World.create_guy(peer_id, spawn).get_path()
+	#for peer_id in Session.players:	
+		#var harness : PlayerHarness = Session.players[peer_id]
+		#var spawn : Vector2i = World.map.bounding_rect.get_center() - Vector2i(0, 500)
+		#print(spawn)
+		#harness.path_to_guy = World.create_guy(peer_id, spawn).get_path()

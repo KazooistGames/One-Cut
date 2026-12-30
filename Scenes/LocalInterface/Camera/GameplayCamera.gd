@@ -2,10 +2,13 @@ class_name GameplayCamera extends Camera2D
 
 '''
 One handler for all camera work in the game.
+Provides highly ergonomic, simplified tooling.
 Allows for bumpless transfer between gameplay, cinematics, and UI.
 '''
 
-const OFFSET_SPEED_SCALAR := 1
+# TODO: look into using dynamic tweening
+
+const OFFSET_SPEED_SCALAR := 2
 
 const GAMEPLAY_RESOLUTION := Vector2i(480, 270)
 const WINDOW_RESOLUTION := Vector2i(1920, 1080)
@@ -31,7 +34,7 @@ func _physics_process(delta: float) -> void:
 	
 	# Set standard increment before deadbanding and accounting for overshoot
 	var offset: Vector2 = target_position - global_position
-	var speed: Vector2 = scroll_speeds + abs(offset) / OFFSET_SPEED_SCALAR
+	var speed: Vector2 = scroll_speeds + abs(offset) * OFFSET_SPEED_SCALAR
 	
 	var increment: Vector2 = speed * offset.sign() * delta
 	

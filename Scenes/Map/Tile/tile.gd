@@ -91,6 +91,7 @@ func apply(chunk : Chunk, top_left_coord : Vector2i):
 	
 	
 func _correlate_cell_code(chunk : Chunk, coord : Vector2i) -> String:
+	#TODO: keep an eye on this, its a contrived link and bad architecture
 	var cell : Cell = World.map.get_cell(chunk, coord)
 	if is_instance_valid(cell):
 		match cell.Tag:
@@ -101,7 +102,6 @@ func _correlate_cell_code(chunk : Chunk, coord : Vector2i) -> String:
 			Cell.Biomes.ground:
 				return 'd'
 	else:
-		#print(World.map.all_chunks.find_key(chunk), coord)
 		return '_'
 	return '*'
 

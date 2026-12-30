@@ -18,7 +18,18 @@ enum Action {
 
 @export var held_mask: int = 0 	
 @export var press_seq: int = 0
-@export var path_to_guy: NodePath = ''
+@export var path_to_guy: String:
+	get:
+		if is_instance_valid(guy) and is_inside_tree() and guy.is_inside_tree():
+			return String(get_path_to(guy))
+		return ""
+	set(value):
+		if value.is_empty():
+			guy = null
+		else:
+			guy = get_node_or_null(value)
+
+var guy : Guy
 
 var _prev_held_mask: int = 0
 var _seen_press_seq: int = 0

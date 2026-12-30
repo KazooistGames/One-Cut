@@ -1,7 +1,14 @@
 res://Scenes/World/World.tscn
 res://addons/godotsteam/editor/updater.tres
+res://Scenes/Session/Session.gd
+res://Scenes/Instance/instance.gd
+res://OneCut.gd
+res://Scenes/Instance/Duel.gd
+res://Scenes/Instance/Hub.gd
+res://Scenes/Map/map.gd
+res://Scenes/World/World.gd
 res://Scenes/Map/Tile/tile.gd
 res://Scenes/PlayerHarness/PlayerHarness.gd
-res://Scenes/Map/map.gd
-res://Scenes/Map/Chunk/chunk.gd
-res://Scenes/Instance/Duel.gd
+res://Scenes/LocalInterface/LocalInterface.gd
+res://Scenes/LocalInterface/Camera/GameplayCamera.gd
+res://_Kazooist/deadband.gd

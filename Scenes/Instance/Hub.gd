@@ -26,7 +26,7 @@ func release_idle():
 func client_setup():
 	get_window().content_scale_size =  World.map.raw_chunk_size
 	LocalInterface.camera.global_position = World.map.raw_chunk_size / 2
-	LocalInterface.toggle_menu(false)
+	LocalInterface.camera.scroll_speeds = Vector2.ONE * 3
 	LocalInterface.idle_timer = HUB_IDLE_TIMEOUT
 	
 	# Keep an eye on this - it should be multiplayer safe but only because its contrived
@@ -39,6 +39,7 @@ func client_setup():
 		LocalInterface.fade_out()
 		await LocalInterface.faded_out
 		get_tree().quit()
+		
 
 func server_build():
 	var padding: Dictionary[Vector2i, Cell] = {
@@ -47,9 +48,4 @@ func server_build():
 		}
 	World.build_map(HUB_CHUNK_SIZE, randi(), [], padding) 
 	
-	for peer_id in Session.players:	
-		var harness : PlayerHarness = Session.players[peer_id]
-		var spawn : Vector2i = World.map.bounding_rect.get_center() - Vector2i(0, 500)
-		print(spawn)
-		harness.path_to_guy = World.create_guy(peer_id, spawn).get_path()
 		

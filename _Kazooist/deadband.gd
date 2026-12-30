@@ -4,6 +4,9 @@ class_name Deadband extends Node
 signal latched
 signal unlatched
 
+signal breached
+
+
 var latch := true
 
 var node: Node
@@ -60,24 +63,45 @@ func _physics_process(delta: float) -> void:
 		
 	actual = float(node.get_indexed(property))
 	var offset := actual - zero
-
-	if latch:
-		# Currently locked: only break out once we reach or exceed span
-		if abs(offset) >= span:
-			unlatch_timer += delta
-			if unlatch_timer >= unlatch_delay:
-				unlatch_timer = 0.0
-				latch = false
-				unlatched.emit()
-		else:
-			unlatch_timer = 0.0
-	else:
-		# Currently tracking: stay unlatched until we return all the way to zero
-		if is_equal_approx(actual, zero):
-			latch_timer += delta
-			if latch_timer >= latch_delay:
-				latch_timer = 0.0
-				latch = true
-				latched.emit()
-		else:
+	
+	if is_equal_approx(actual, zero):
+		unlatch_timer = 0.0
+		latch_timer += delta
+		if latch_timer >= latch_delay: # seal-in the latch
+			latch = true
 			latch_timer = 0.0
+			latched.emit()
+	elif abs(offset) > span: # deadband breached; immediately unlatch
+		latch = false
+		latch_timer = 0.0
+		unlatch_timer = 0.0
+		breached.emit()
+		unlatched.emit()
+		print("breach")
+	else: # unlatch after delay for eventual consistency
+		latch_timer = 0.0
+		unlatch_timer += delta
+		if unlatch_timer >= unlatch_delay:
+			latch = false
+			unlatched.emit()
+			
+	#if latch:
+		## Currently locked: only break out once we reach or exceed span
+		#if abs(offset) > span:
+			#print(unlatch_timer)
+			#unlatch_timer += delta
+			#if unlatch_timer >= unlatch_delay:
+				#latch = false
+				#unlatched.emit()
+		#else:
+			#unlatch_timer = 0.0
+	#else:
+		## Currently tracking: stay unlatched until we return all the way to zero
+		#if is_equal_approx(actual, zero):
+			#latch_timer += delta
+			#if latch_timer >= latch_delay:
+				#latch_timer = 0.0
+				#latch = true
+				#latched.emit()
+		#else:
+			#latch_timer = 0.0

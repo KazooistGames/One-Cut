@@ -22,6 +22,7 @@ var raw_chunk_size: Vector2i:
 	get():
 		return chunk_size * Cell.SIZE
 
+
 var bounding_rect: Rect2i:
 	get():
 		if all_chunks.is_empty():
@@ -119,6 +120,7 @@ func clear_chunks() -> void:
 
 @rpc("any_peer", "reliable")
 func request_snapshot() -> void:
+	# called by clients, answered by server
 	if not multiplayer.is_server():
 		return
 	var id := multiplayer.get_remote_sender_id()

@@ -24,8 +24,12 @@ enum LAYER{
 
 
 var quit_function
-
 var _loading := false
+
+func _ready():
+	World.spawned_guy.connect(_handle_guy_spawn)
+	Session.player_joined.connect(_handle_player_join)
+	Session.player_left.connect(_handle_player_left)
 
 #func _process(delta: float) -> void:
 	#if not LocalInterface.harness:
@@ -60,7 +64,9 @@ func duel() -> void:
 	if err and err != ERR_SKIP:
 		err = Session.try_host()
 	if err != ERR_SKIP:
-		load_instance(Instance_Duel.new())
+		_load_instance(Instance_Duel.new())
+	else:
+		push_error("Could not load duel: %s" % err)
 
 
 func go_home() -> void:
@@ -68,12 +74,77 @@ func go_home() -> void:
 		push_warning("Already loading something!")
 		return
 	Session.start_local()
-	await load_instance(Instance_Hub.new())
+	await _load_instance(Instance_Hub.new())
+
+	
+func _load_instance(next: Instance) -> void:
+	# close the curtains
+	_loading = true
+	LocalInterface.toggle_menu(false)
+	LocalInterface.toggle_cursor_capture(false)
+	LocalInterface.fade_out()
+	await LocalInterface.faded_out
+	loading.emit()
+
+	# changing of the guards
+	var old := Instance.active
+	if old:
+		old.get_parent().remove_child(old)  # runs _exit_tree now
+		old.queue_free()
+	add_child(next)
+
+	if multiplayer.is_server():
+		# INITIAL BUILD FOR A NEW SESSION
+		await next.server_build()
+		next.on_player_ready(1)
+	else:
+		# THIS IS WHERE ALL LOADING HAS TO HAPPEN FOR CLIENTS
+		World.map.request_snapshot.rpc_id(1)
+		await World.map.synced
+		
+		# TRIGGERED ONLY ONCE WE ARE READY TO PLAY
+		_client_ready.rpc_id(1)
+	
+	# LOCAL-SPECIFIC SETUP
+	await next.client_setup()
+
+	# open the curtains back up
+	loaded.emit()
+	LocalInterface.fade_in()
+	await LocalInterface.faded_in
+	LocalInterface.toggle_menu(false)
+	_loading = false
+
+
+@rpc("any_peer", "reliable")
+func _client_ready() -> void:
+	if multiplayer.is_server() and Instance.active:
+		Instance.active.on_player_ready(multiplayer.get_remote_sender_id())
+
+
+func _handle_player_join(player_id : int):
+	if player_id == multiplayer.get_unique_id():
+		LocalInterface.player = Session.all_players[player_id]
+
+func _handle_player_left(player_id : int):
+	#This technically should not ever happen unless we are tearing down back to title
+	#assert(player_id != multiplayer.get_unique_id())
+	if player_id == multiplayer.get_unique_id():
+		LocalInterface.player = null
+
+
+func _handle_guy_spawn(id : int, guy : Guy):
+	if not is_instance_valid(guy):
+		return
+	var harness = Session.all_players.get(id)
+	if not is_instance_valid(harness):
+		return
+	harness.guy = guy
+	return
 
 
 func is_booting() -> bool:
 	return Instance.active == null
-	
 
 func is_loading() -> bool:
 	return _loading
@@ -81,42 +152,6 @@ func is_loading() -> bool:
 func is_playing() -> bool:
 	return not(is_booting() or is_loading())
 	
-	
-# Main (not Instance)
-func load_instance(next: Instance) -> void:
-	
-	# close the curtains
-	_loading = true
-	LocalInterface.fade_out()
-	await LocalInterface.faded_out
-	loading.emit()
 
-	var old := Instance.active
-	if old:
-		old.get_parent().remove_child(old)  # runs _exit_tree now
-		old.queue_free()
-	add_child(next)
-
-
-	if multiplayer.is_server():
-		await next.server_build()
-		next.on_player_ready(1)
-	else:
-		World.map.request_snapshot.rpc_id(1)
-		await World.map.synced
-		_client_ready.rpc_id(1)
-	
-	await next.client_setup()
-
-	# open the curtains back up
-	loaded.emit()
-	LocalInterface.fade_in()
-	await LocalInterface.faded_in
-	_loading = false
-
-@rpc("any_peer", "reliable")
-func _client_ready() -> void:
-	if multiplayer.is_server() and Instance.active:
-		Instance.active.on_player_ready(multiplayer.get_remote_sender_id())
 		
 		

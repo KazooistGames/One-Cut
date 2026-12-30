@@ -31,4 +31,11 @@ func _exit_tree() -> void:
 	
 func client_setup() -> void: pass
 func server_build() -> void: pass			# server only
-func on_player_ready(id: int) -> void: pass		# server only
+
+
+func on_player_ready(id: int) -> void: 		# server only
+	var spawn : Vector2i = Vector2i(
+		World.map.bounding_rect.get_center().x,
+		World.map.bounding_rect.position.y)
+	spawn -= Vector2i(0, 250)
+	World.create_guy(id, spawn)
