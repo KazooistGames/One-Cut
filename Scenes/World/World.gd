@@ -124,4 +124,43 @@ func _free_guy(guy_id : int):
 	all_guys.erase(guy_id)	
 	return
 	
+
+# contains the full business logic for map padding, for now.
+func _pad_map():
+	assert(not map.all_chunks.is_empty())
+	var sky_pins : Dictionary[Vector2i, Cell] = {}
+	var ground_pins : Dictionary[Vector2i, Cell] = {}
+	for x in map.chunk_size.x:
+		for y in map.chunk_size.y:
+			var coords = Vector2i(x,y)
+			sky_pins[coords] = Cell.Sky_Templates[0]
+			ground_pins[coords] = Cell.Ground_Templates[0]
+
+	var low : Vector2i = map.all_chunks.keys().reduce(func(a, b): return a.min(b))
+	var high : Vector2i = map.all_chunks.keys().reduce(func(a, b): return a.max(b))
 	
+	for y_coord in range(low.y, high.y+1): # loop top to bottom first to create sides
+		for coords in map.all_chunks.keys():
+			if coords.y == y_coord:
+				# keep extruding up until we have added padding outside existing boundaries
+				# to account for gaps that may exist between real content chunks
+				var x_cursor = coords.x
+				while(x_cursor >= low.x): 
+					x_cursor = map.extrude_chunk(coords, Vector2i.LEFT, 0, sky_pins).x
+				x_cursor = coords.x
+				while(x_cursor <= high.x):
+					x_cursor = map.extrude_chunk(coords, Vector2i.RIGHT, 0, sky_pins).x
+				break
+	for x_coord in range(low.x, high.x+1): # loop left to right to create top and bottom
+		# filter down to all matching chunks in this column
+		var filtered_coords = map.all_chunks.keys().filter(func(key): return key.x == x_coord)
+		# get the "bottom" chunk, aka highest y in this column
+		var coords = filtered_coords.max()
+		var y_cursor = coords.y
+		# pad upward with sky first, guaranteeing we patch holes with sky in a robust way
+		while(y_cursor >= low.y): 
+			y_cursor = map.extrude_chunk(coords, Vector2i.UP, 0, sky_pins).y
+		y_cursor = coords.y
+		while(y_cursor <= high.y):
+			y_cursor = map.extrude_chunk(coords, Vector2i.DOWN, 0, ground_pins).y
+		break

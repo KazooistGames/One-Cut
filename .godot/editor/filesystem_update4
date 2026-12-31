@@ -1,11 +1,5 @@
-res://Scenes/Session/Session.tscn
-res://addons/godotsteam/editor/updater.tres
-res://OneCut.gd
-res://Scenes/Instance/Duel.gd
-res://Scenes/Session/Session.gd
-res://Scenes/Map/Chunk/chunk.gd
-res://Scenes/Map/map.gd
-res://Scenes/Map/Tile/tile.gd
-res://Scenes/World/World.gd
 res://Scenes/LocalInterface/LocalInterface.tscn
+res://addons/godotsteam/editor/updater.tres
+res://Scenes/Map/map.gd
 res://Scenes/LocalInterface/LocalInterface.gd
+res://Scenes/World/World.gd
