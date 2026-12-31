@@ -8,6 +8,8 @@ Responsible for handling physical inputs and physical outputs.
 
 #TODO: use player to hookup camera to guy
 
+const CUSTOM_CURSOR_PATH := "res://_resources/cursor2.png"
+const CUSTOM_CURSOR_HOTSPOT := Vector2i(4,8)
 const clear_color : Color = Color(Color.BLACK, 0.0)
 
 signal faded_in 
@@ -36,7 +38,7 @@ var my_guy : Guy :
 func _ready():
 	fade_in(1.5)
 	toggle_cursor_capture(false)
-
+	Input.set_custom_mouse_cursor(load(CUSTOM_CURSOR_PATH), 0, CUSTOM_CURSOR_HOTSPOT)
 
 func _process(delta: float) -> void:
 

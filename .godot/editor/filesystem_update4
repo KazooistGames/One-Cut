@@ -7,3 +7,5 @@ res://Scenes/Map/Chunk/chunk.gd
 res://Scenes/Map/map.gd
 res://Scenes/Map/Tile/tile.gd
 res://Scenes/World/World.gd
+res://Scenes/LocalInterface/LocalInterface.tscn
+res://Scenes/LocalInterface/LocalInterface.gd
