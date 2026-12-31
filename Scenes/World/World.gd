@@ -124,8 +124,10 @@ func _free_guy(guy_id : int):
 	return
 	
 
+
 # contains the full business logic for map padding, for now.
 func _pad_map(padding : Dictionary[Vector2i, Cell] = {}):
+	#TODO: fix this! right now looks like we are just not taking 
 	assert(not map.all_chunks.is_empty())
 	var dir_pins : Dictionary[Vector2i, Dictionary]
 	for dir : Vector2i in padding.keys():
@@ -138,25 +140,26 @@ func _pad_map(padding : Dictionary[Vector2i, Cell] = {}):
 
 	var low : Vector2i = map.all_chunks.keys().reduce(func(a, b): return a.min(b))
 	var high : Vector2i = map.all_chunks.keys().reduce(func(a, b): return a.max(b))
-	
 	for y in range(low.y, high.y+1): # loop top to bottom first to create sides
 		var filtered_coords = map.all_chunks.keys().filter(func(key): return key.y == y)
 		var coords = filtered_coords.max()
-		var y_cursor = coords.y
 		if dir_pins.has(Vector2i.LEFT):
 			var left_pins = dir_pins.get(Vector2i.LEFT)
 			var cursor = coords.x
-			print("World padding LEFT")
+			print("World padding LEFT from %s" % coords)
 			while(cursor >= low.x): 
 				cursor = map.extrude_chunk(coords, Vector2i.LEFT, 0, left_pins).x
 	
 		if dir_pins.has(Vector2i.RIGHT):
 			var right_pins = dir_pins.get(Vector2i.RIGHT)
 			var cursor = coords.x
-			print("World padding RIGHT")
+			print("World padding RIGHT from %s" % coords)
 			while(cursor <= high.x):
 				cursor = map.extrude_chunk(coords, Vector2i.RIGHT, 0, right_pins).x	
 				
+	# Recalculate these to account for the changes made above
+	low = map.all_chunks.keys().reduce(func(a, b): return a.min(b))
+	high = map.all_chunks.keys().reduce(func(a, b): return a.max(b))			
 	for x_coord in range(low.x, high.x+1): # loop left to right to create top and bottom
 		# filter down to all matching chunks in this column
 		var filtered_coords = map.all_chunks.keys().filter(func(key): return key.x == x_coord)
@@ -165,17 +168,17 @@ func _pad_map(padding : Dictionary[Vector2i, Cell] = {}):
 		# pad upward with sky first, guaranteeing we patch holes with sky in a robust way
 		if dir_pins.has(Vector2i.UP):
 			var up_pins = dir_pins.get(Vector2i.UP)
-			print("World padding UP")
-			var y_cursor = coords.y
-			while(y_cursor >= low.y): 
-				y_cursor = map.extrude_chunk(coords, Vector2i.UP, 0, up_pins).y
+			print("World padding UP from %s" % coords)
+			var cursor = coords.y
+			while(cursor >= low.y): 
+				cursor = map.extrude_chunk(coords, Vector2i.UP, 0, up_pins).y
 				
 		if dir_pins.has(Vector2i.DOWN):
 			var down_pins = dir_pins.get(Vector2i.DOWN)
-			print("World padding DOWN")
-			var y_cursor = coords.y
-			while(y_cursor <= high.y): 
-				y_cursor = map.extrude_chunk(coords, Vector2i.DOWN, 0, down_pins).y
+			print("World padding DOWN from %s" % coords)
+			var cursor = coords.y
+			while(cursor <= high.y): 
+				cursor = map.extrude_chunk(coords, Vector2i.DOWN, 0, down_pins).y
 
 
 func _apply_padding(dir : Vector2i, pins : Dictionary[Vector2i, Cell], cursor_origin : Vector2i, cursor_evaluator : Callable):

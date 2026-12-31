@@ -38,7 +38,7 @@ var my_guy : Guy :
 func _ready():
 	fade_in(1.5)
 	toggle_cursor_capture(false)
-	Input.set_custom_mouse_cursor(load(CUSTOM_CURSOR_PATH), 0, CUSTOM_CURSOR_HOTSPOT)
+	Input.set_custom_mouse_cursor(load(CUSTOM_CURSOR_PATH), Input.CursorShape.CURSOR_ARROW, CUSTOM_CURSOR_HOTSPOT)
 
 func _process(delta: float) -> void:
 
