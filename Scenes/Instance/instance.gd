@@ -29,9 +29,12 @@ func _exit_tree() -> void:
 		active = null
 	
 	
-func client_setup() -> void: pass
-func server_build() -> void: pass			# server only
-
+func client_setup() -> void: 
+	Kazooist.assert_implemented(self)
+	
+func server_build() -> void: 			# server only
+	Kazooist.assert_implemented(self)
+	
 
 func on_player_ready(id: int) -> void: 		# server only
 	var spawn : Vector2i = Vector2i(

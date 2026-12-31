@@ -8,20 +8,26 @@ var idling := false
 func _process(_delta: float) -> void:
 	if idling:
 		if LocalInterface.idle_timer < HUB_IDLE_TIMEOUT:
-			release_idle()
+			_release_idle()
 	elif LocalInterface.idle_timer >= HUB_IDLE_TIMEOUT:
-		go_idle()
+		_go_idle()
 
 
-func go_idle():
+func _go_idle():
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	LocalInterface.camera.target_position = World.map.get_chunk_center(Vector2i.UP)
 	idling = true
 	
-func release_idle():
+func _release_idle():
 	LocalInterface.camera.target_position = World.map.get_chunk_center(Vector2i.ZERO)
 	idling = false
 
+func server_build():
+	var padding : Dictionary[Vector2i, Cell] ={
+		Vector2i.UP: Cell.Sky_Templates[0],
+		Vector2i.DOWN: Cell.Ground_Templates[0]
+	}
+	World.build_map(HUB_CHUNK_SIZE, randi(), [], padding) 
 
 func client_setup():
 	get_window().content_scale_size =  World.map.raw_chunk_size
@@ -41,7 +47,6 @@ func client_setup():
 		get_tree().quit()
 		
 
-func server_build():
-	World.build_map(HUB_CHUNK_SIZE, randi(), []) 
+
 	
 		
