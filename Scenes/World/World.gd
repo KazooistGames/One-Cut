@@ -26,7 +26,7 @@ func _ready() -> void:
 	map.completed.connect(_on_map_completed)
 
 	
-func build_map(chunk_size: Vector2i, rng_seed: int, frontier_moves: Array = [], padding: Dictionary[Vector2i, Cell] = {}) -> void:
+func build_map(chunk_size: Vector2i, rng_seed: int, frontier_moves: Array = [], padding : Dictionary[Vector2i, Cell] = {}) -> void:
 	assert(multiplayer.is_server())
 	map.chunk_size = chunk_size
 	var rng := RandomNumberGenerator.new()
@@ -35,8 +35,7 @@ func build_map(chunk_size: Vector2i, rng_seed: int, frontier_moves: Array = [], 
 	map.create_chunk(frontier, rng.randi())
 	for direction in frontier_moves:
 		frontier = map.extrude_chunk(frontier, direction, rng.randi())
-	for dir in padding:
-		map.pad(dir, padding[dir])
+	_pad_map(padding)
 	map.complete.rpc()
 
 
@@ -126,41 +125,61 @@ func _free_guy(guy_id : int):
 	
 
 # contains the full business logic for map padding, for now.
-func _pad_map():
+func _pad_map(padding : Dictionary[Vector2i, Cell] = {}):
 	assert(not map.all_chunks.is_empty())
-	var sky_pins : Dictionary[Vector2i, Cell] = {}
-	var ground_pins : Dictionary[Vector2i, Cell] = {}
+	var dir_pins : Dictionary[Vector2i, Dictionary]
+	for dir : Vector2i in padding.keys():
+		dir_pins[dir] = {}
 	for x in map.chunk_size.x:
 		for y in map.chunk_size.y:
 			var coords = Vector2i(x,y)
-			sky_pins[coords] = Cell.Sky_Templates[0]
-			ground_pins[coords] = Cell.Ground_Templates[0]
+			for dir : Vector2i in dir_pins:
+				dir_pins[dir][coords] = padding[dir]
 
 	var low : Vector2i = map.all_chunks.keys().reduce(func(a, b): return a.min(b))
 	var high : Vector2i = map.all_chunks.keys().reduce(func(a, b): return a.max(b))
 	
-	for y_coord in range(low.y, high.y+1): # loop top to bottom first to create sides
-		for coords in map.all_chunks.keys():
-			if coords.y == y_coord:
-				# keep extruding up until we have added padding outside existing boundaries
-				# to account for gaps that may exist between real content chunks
-				var x_cursor = coords.x
-				while(x_cursor >= low.x): 
-					x_cursor = map.extrude_chunk(coords, Vector2i.LEFT, 0, sky_pins).x
-				x_cursor = coords.x
-				while(x_cursor <= high.x):
-					x_cursor = map.extrude_chunk(coords, Vector2i.RIGHT, 0, sky_pins).x
-				break
+	for y in range(low.y, high.y+1): # loop top to bottom first to create sides
+		var filtered_coords = map.all_chunks.keys().filter(func(key): return key.y == y)
+		var coords = filtered_coords.max()
+		var y_cursor = coords.y
+		var left_pins = dir_pins.get(Vector2i.LEFT)
+		if left_pins:
+			var cursor = coords.x
+			print("World padding LEFT")
+			while(cursor >= low.x): 
+				cursor = map.extrude_chunk(coords, Vector2i.LEFT, 0, left_pins).x
+		
+		var right_pins = dir_pins.get(Vector2i.LEFT)
+		if right_pins:
+			var cursor = coords.x
+			print("World padding RIGHT")
+			while(cursor <= high.x):
+				cursor = map.extrude_chunk(coords, Vector2i.RIGHT, 0, right_pins).x	
+				
+				
 	for x_coord in range(low.x, high.x+1): # loop left to right to create top and bottom
 		# filter down to all matching chunks in this column
 		var filtered_coords = map.all_chunks.keys().filter(func(key): return key.x == x_coord)
 		# get the "bottom" chunk, aka highest y in this column
 		var coords = filtered_coords.max()
-		var y_cursor = coords.y
+
 		# pad upward with sky first, guaranteeing we patch holes with sky in a robust way
-		while(y_cursor >= low.y): 
-			y_cursor = map.extrude_chunk(coords, Vector2i.UP, 0, sky_pins).y
-		y_cursor = coords.y
-		while(y_cursor <= high.y):
-			y_cursor = map.extrude_chunk(coords, Vector2i.DOWN, 0, ground_pins).y
-		break
+		var up_pins  = dir_pins.get(Vector2i.UP)
+		if up_pins:
+			print("World padding UP")
+			var y_cursor = coords.y
+			while(y_cursor >= low.y): 
+				y_cursor = map.extrude_chunk(coords, Vector2i.UP, 0, up_pins).y
+		var down_pins  = dir_pins.get(Vector2i.DOWN)
+		if down_pins:
+			print("World padding DOWN")
+			var y_cursor = coords.y
+			while(y_cursor >= low.y): 
+				y_cursor = map.extrude_chunk(coords, Vector2i.DOWN, 0, down_pins).y
+
+
+func _apply_padding(dir : Vector2i, pins : Dictionary[Vector2i, Cell], cursor_origin : Vector2i, cursor_evaluator : Callable):
+	var cursor : Vector2i = cursor_origin
+	while(cursor_evaluator.call(cursor)):
+		cursor = map.extrude_chunk(cursor_origin, dir, 0, pins)

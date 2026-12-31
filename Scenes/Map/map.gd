@@ -79,7 +79,7 @@ func create_chunk(coords: Vector2i, rng_seed: int, pins: Dictionary[Vector2i, Ce
 func extrude_chunk(origin : Vector2i, direction : Vector2i, rng_seed : int, pins : Dictionary[Vector2i, Cell] = {}) -> Vector2i:
 	assert(multiplayer.is_server())
 	assert(all_chunks.has(origin) and direction in Chunk.DIRECTIONS)
-
+	print("Extruding %s from %s..." % [direction, origin])
 	var coords := origin + direction
 	while all_chunks.has(coords):
 		coords += direction

@@ -25,17 +25,11 @@ func client_setup():
 	
 	
 func server_build():
-	var padding: Dictionary[Vector2i, Cell] = {
-		Vector2i.UP: Cell.Sky_Templates[0],
-		Vector2i.LEFT: Cell.Sky_Templates[0],
-		Vector2i.RIGHT: Cell.Sky_Templates[0],
-		Vector2i.DOWN: Cell.Ground_Templates[0],
-		}
 	var frontier_moves: Array[Vector2i] = []
 	for i in range(2):
 		var dir = Chunk.DIRECTIONS.pick_random()
 		frontier_moves.append(dir)
-	World.build_map(DUEL_CHUNK_SIZE, randi(), frontier_moves, padding) 
+	World.build_map(DUEL_CHUNK_SIZE, randi(), frontier_moves) 
 	
 	#for peer_id in Session.players:	
 		#var harness : PlayerHarness = Session.players[peer_id]

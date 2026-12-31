@@ -42,10 +42,6 @@ func client_setup():
 		
 
 func server_build():
-	var padding: Dictionary[Vector2i, Cell] = {
-		Vector2i.UP: Cell.Sky_Templates[0],
-		Vector2i.DOWN: Cell.Ground_Templates[0]
-		}
-	World.build_map(HUB_CHUNK_SIZE, randi(), [], padding) 
+	World.build_map(HUB_CHUNK_SIZE, randi(), []) 
 	
 		
