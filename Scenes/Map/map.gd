@@ -5,6 +5,7 @@ Provides chunk generation and editing API.
 Handles replication.
 '''
 
+const DEBUG := false
 const CORNERS: Array[Vector2i] = [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]
 
 signal synced      # client: the snapshot has been built
@@ -65,7 +66,6 @@ func create_chunk(coords: Vector2i, rng_seed: int, pins: Dictionary[Vector2i, Ce
 	var pin_data := {}
 	for coord in pins:
 		pin_data[coord] = Cell.Default_Templates.find(pins[coord])
-	print("Creating chunk at %s, seed %s" % [coords, rng_seed])
 	add_chunk.rpc({
 		"coords": coords,
 		"seed": rng_seed,
@@ -73,18 +73,21 @@ func create_chunk(coords: Vector2i, rng_seed: int, pins: Dictionary[Vector2i, Ce
 		"constraints": build_constraints(coords),
 		"pins": pin_data,
 	})
-
+	if DEBUG:
+		print("Creating chunk at %s, seed %s" % [coords, rng_seed])
 
 # server only
 func extrude_chunk(origin : Vector2i, direction : Vector2i, rng_seed : int, pins : Dictionary[Vector2i, Cell] = {}) -> Vector2i:
 	assert(multiplayer.is_server())
 	assert(all_chunks.has(origin) and direction in Chunk.DIRECTIONS)
-	print("Extruding %s from %s..." % [direction, origin])
 	var coords := origin + direction
 	while all_chunks.has(coords):
 		coords += direction
-
+		
+	if DEBUG:
+		print("Extruding %s from %s..." % [direction, origin])
 	create_chunk(coords, rng_seed, pins)
+	
 	return coords
 	
 @rpc("authority", "call_local", "reliable")

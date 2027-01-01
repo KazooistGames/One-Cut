@@ -10,6 +10,10 @@ script = ExtResource("1_xf6vi")
 script = ExtResource("1_0nbjp")
 metadata/_custom_type_script = "uid://bj1ksox6fow7o"
 
-[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="." unique_id=548714169]
+[node name="GuySpawner" type="MultiplayerSpawner" parent="." unique_id=548714169]
 _spawnable_scenes = PackedStringArray("uid://db5fff6v2i5p7")
+spawn_path = NodePath("..")
+
+[node name="TreeSpawner" type="MultiplayerSpawner" parent="." unique_id=2033694616]
+_spawnable_scenes = PackedStringArray("uid://6g65nfclhdfm")
 spawn_path = NodePath("..")

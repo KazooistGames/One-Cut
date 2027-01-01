@@ -17,14 +17,24 @@ var boundaries : Array[StaticBody2D] = []
 ## actual map we have built right now
 @onready var map : Map = $Map
 @onready var guy_prefab := preload("res://Scenes/Guy/Archetypes/Swordsman/Swordsman.tscn") 
-## MultiplayerSpawner for characters
-@onready var spawner : MultiplayerSpawner = $MultiplayerSpawner
+@onready var guy_spawner : MultiplayerSpawner = $GuySpawner
+@onready var tree_prefab := preload("res://Scenes/foliage/Tree.tscn")
+@onready var tree_spawner : MultiplayerSpawner = $TreeSpawner
 
 
 func _ready() -> void:
-	spawner.spawn_function = _spawn_guy
+	guy_spawner.spawn_function = _spawn_guy
+	tree_spawner.spawn_function = _spawn_tree
 	map.completed.connect(_on_map_completed)
 
+
+# server or offline: empty the world, e.g. when going home
+func clear() -> void:
+	for id in all_guys.keys():
+		destroy_guy(id)
+	_clear_barriers()
+	map.clear_chunks()
+	reset.emit()
 	
 func build_map(chunk_size: Vector2i, rng_seed: int, frontier_moves: Array = [], padding : Dictionary[Vector2i, Cell] = {}) -> void:
 	assert(multiplayer.is_server())
@@ -35,6 +45,7 @@ func build_map(chunk_size: Vector2i, rng_seed: int, frontier_moves: Array = [], 
 	map.create_chunk(frontier, rng.randi())
 	for direction in frontier_moves:
 		frontier = map.extrude_chunk(frontier, direction, rng.randi())
+	#TODO: connect call-back to attempt a tree spawn every time we pad sky
 	_pad_map(padding)
 	map.complete.rpc()
 
@@ -54,76 +65,6 @@ func _on_map_completed() -> void:
 	_add_barrier(Vector2i(x, rect.end.y + thickness /2), Vector2i(rect.size.x * 2, thickness))
 	
 	
-# server or offline: empty the world, e.g. when going home
-func clear() -> void:
-	for id in all_guys.keys():
-		destroy_guy(id)
-	_clear_barriers()
-	map.clear_chunks()
-	reset.emit()
-
-
-func _add_barrier(pos: Vector2i, size: Vector2i) -> void:
-	var shape := RectangleShape2D.new()
-	shape.size = size
-	var collider := CollisionShape2D.new()
-	collider.shape = shape
-	var body := StaticBody2D.new()
-	body.collision_layer = OneCut.LAYER.BOUNDARY
-	body.collision_mask = OneCut.LAYER.GUY
-	body.position = pos
-	body.add_child(collider)
-	add_child(body)
-	boundaries.append(body)
-
-
-func _clear_barriers() -> void:
-	for body in boundaries:
-		body.queue_free()
-	boundaries.clear()
-
-
-func get_spawn_point() -> Vector2i:
-	@warning_ignore("integer_division")
-	return (map.bounding_rect.position / 2) * Vector2i(1, -1)
-
-
-func create_guy(guy_id : int, spawn_point : Vector2i):
-	var data := {
-		'id' : guy_id,
-		'position' : spawn_point
-	}
-	return spawner.spawn(data)
-	
-
-func destroy_guy(id: int) -> void:
-	if all_guys.has(id):
-		var guy := all_guys[id]
-		guy.get_parent().remove_child(guy)  # frees up the name right away
-		guy.queue_free()
-
-
-func _spawn_guy(data: Dictionary) -> Guy:
-	var id: int = data.id
-	var guy: Guy = guy_prefab.instantiate()
-	guy.name = "Guy_%s" % id
-	print("%s: spawning guy %s" % [get_multiplayer_authority(), guy.name])
-	guy.position = data.position
-	all_guys[id] = guy
-	guy.tree_exiting.connect(_free_guy.bind(id), CONNECT_ONE_SHOT)
-	spawned_guy.emit(id, guy)
-	return guy
-		
-
-func _free_guy(guy_id : int):
-	var guy = all_guys.get(guy_id)
-	if is_instance_valid(guy):
-		print("%s: freeing guy %s" % [get_multiplayer_authority(), guy.name])
-	assert(all_guys.has(guy_id))
-	all_guys.erase(guy_id)	
-	return
-	
-
 
 # contains the full business logic for map padding, for now.
 func _pad_map(padding : Dictionary[Vector2i, Cell] = {}):
@@ -181,7 +122,76 @@ func _pad_map(padding : Dictionary[Vector2i, Cell] = {}):
 				cursor = map.extrude_chunk(coords, Vector2i.DOWN, 0, down_pins).y
 
 
-func _apply_padding(dir : Vector2i, pins : Dictionary[Vector2i, Cell], cursor_origin : Vector2i, cursor_evaluator : Callable):
-	var cursor : Vector2i = cursor_origin
-	while(cursor_evaluator.call(cursor)):
-		cursor = map.extrude_chunk(cursor_origin, dir, 0, pins)
+func _add_barrier(pos: Vector2i, size: Vector2i) -> void:
+	var shape := RectangleShape2D.new()
+	shape.size = size
+	var collider := CollisionShape2D.new()
+	collider.shape = shape
+	var body := StaticBody2D.new()
+	body.collision_layer = OneCut.LAYER.BOUNDARY
+	body.collision_mask = OneCut.LAYER.GUY
+	body.position = pos
+	body.add_child(collider)
+	add_child(body)
+	boundaries.append(body)
+
+
+func _clear_barriers() -> void:
+	for body in boundaries:
+		body.queue_free()
+	boundaries.clear()
+
+
+func get_spawn_point() -> Vector2i:
+	@warning_ignore("integer_division")
+	return (map.bounding_rect.position / 2) * Vector2i(1, -1)
+
+
+func create_guy(guy_id : int, spawn_point : Vector2i):
+	var data := {
+		'id' : guy_id,
+		'position' : spawn_point
+	}
+	return guy_spawner.spawn(data)
+	
+
+func destroy_guy(id: int) -> void:
+	if all_guys.has(id):
+		var guy := all_guys[id]
+		guy.get_parent().remove_child(guy)  # frees up the name right away
+		guy.queue_free()
+
+
+func _spawn_guy(data: Dictionary) -> Guy:
+	var id: int = data.id
+	var guy: Guy = guy_prefab.instantiate()
+	guy.name = "Guy_%s" % id
+	print("%s: spawning guy %s" % [get_multiplayer_authority(), guy.name])
+	guy.position = data.position
+	all_guys[id] = guy
+	guy.tree_exiting.connect(_free_guy.bind(id), CONNECT_ONE_SHOT)
+	spawned_guy.emit(id, guy)
+	return guy
+		
+
+func _free_guy(guy_id : int):
+	var guy = all_guys.get(guy_id)
+	if is_instance_valid(guy):
+		print("%s: freeing guy %s" % [get_multiplayer_authority(), guy.name])
+	assert(all_guys.has(guy_id))
+	all_guys.erase(guy_id)	
+	return
+	
+func create_tree(chunk : Chunk):
+	#loop over columns
+	#drop from top of chunk down until non-sky is found
+	#rule-out areas that are too short
+	#just spawn one for now
+	var data 
+	tree_spawner.spawn(data)
+	return
+
+func _spawn_tree(data):
+	var new_tree = tree_prefab.instantiate()
+	
+	return new_tree
