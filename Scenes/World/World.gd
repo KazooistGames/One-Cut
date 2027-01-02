@@ -6,14 +6,15 @@ Provides server-level logic and game-domain specific map generation
 '''
 #TODO: Add parallaxing system
 
-const DEBUG := false
+const DEBUG := true
 
 signal reset
 signal spawned_guy(id, guy)
 
 ## all_guys assigned mapped by ID (typically player/peer_id)
 var all_guys : Dictionary[int, Guy] = {}
-var boundaries : Array[StaticBody2D] = []
+var all_trees : Array[Arbor] = []
+var all_boundaries : Array[StaticBody2D] = []
 
 ## actual map we have built right now
 @onready var map : Map = $Map
@@ -33,7 +34,10 @@ func _ready() -> void:
 func clear() -> void:
 	for id in all_guys.keys():
 		destroy_guy(id)
+	for tree in all_trees:
+		tree.queue_free()
 	_clear_barriers()
+	all_boundaries.clear()
 	map.clear_chunks()
 	reset.emit()
 	
@@ -90,14 +94,16 @@ func _pad_map(padding : Dictionary[Vector2i, Cell] = {}):
 		if dir_pins.has(Vector2i.LEFT):
 			var left_pins = dir_pins.get(Vector2i.LEFT)
 			var cursor = coords.x
-			#print("World padding LEFT from %s" % coords)
+			if DEBUG:
+				print("World padding LEFT from %s" % coords)
 			while(cursor >= low.x): 
 				cursor = map.extrude_chunk(coords, Vector2i.LEFT, 0, left_pins).x
 	
 		if dir_pins.has(Vector2i.RIGHT):
 			var right_pins = dir_pins.get(Vector2i.RIGHT)
 			var cursor = coords.x
-			#print("World padding RIGHT from %s" % coords)
+			if DEBUG:
+				print("World padding RIGHT from %s" % coords)
 			while(cursor <= high.x):
 				cursor = map.extrude_chunk(coords, Vector2i.RIGHT, 0, right_pins).x	
 				
@@ -112,14 +118,16 @@ func _pad_map(padding : Dictionary[Vector2i, Cell] = {}):
 		# pad upward with sky first, guaranteeing we patch holes with sky in a robust way
 		if dir_pins.has(Vector2i.UP):
 			var up_pins = dir_pins.get(Vector2i.UP)
-			#print("World padding UP from %s" % coords)
+			if DEBUG:
+				print("World padding UP from %s" % coords)
 			var cursor = coords.y
 			while(cursor >= low.y): 
 				cursor = map.extrude_chunk(coords, Vector2i.UP, 0, up_pins).y
 				
 		if dir_pins.has(Vector2i.DOWN):
 			var down_pins = dir_pins.get(Vector2i.DOWN)
-			#print("World padding DOWN from %s" % coords)
+			if DEBUG:
+				print("World padding DOWN from %s" % coords)
 			var cursor = coords.y
 			while(cursor <= high.y): 
 				cursor = map.extrude_chunk(coords, Vector2i.DOWN, 0, down_pins).y
@@ -136,14 +144,11 @@ func _add_barrier(pos: Vector2i, size: Vector2i) -> void:
 	body.position = pos
 	body.add_child(collider)
 	add_child(body)
-	boundaries.append(body)
+	all_boundaries.append(body)
 
-
-func _clear_barriers() -> void:
-	for body in boundaries:
+func _clear_barriers():
+	for body in all_boundaries:
 		body.queue_free()
-	boundaries.clear()
-
 
 func get_spawn_point() -> Vector2i:
 	@warning_ignore("integer_division")
@@ -167,14 +172,14 @@ func destroy_guy(id: int) -> void:
 
 func _spawn_guy(data: Dictionary) -> Guy:
 	var id: int = data.id
-	var guy: Guy = guy_prefab.instantiate()
-	guy.name = "Guy_%s" % id
-	print("%s: spawning guy %s" % [get_multiplayer_authority(), guy.name])
-	guy.position = data.position
-	all_guys[id] = guy
-	guy.tree_exiting.connect(_free_guy.bind(id), CONNECT_ONE_SHOT)
-	spawned_guy.emit(id, guy)
-	return guy
+	var new_guy: Guy = guy_prefab.instantiate()
+	new_guy.name = "Guy_%s" % id
+	print("%s: spawning guy %s" % [get_multiplayer_authority(), new_guy.name])
+	new_guy.position = data.position
+	all_guys[id] = new_guy
+	new_guy.tree_exiting.connect(_free_guy.bind(id), CONNECT_ONE_SHOT)
+	spawned_guy.emit(id, new_guy)
+	return new_guy
 		
 
 func _free_guy(guy_id : int):
@@ -188,35 +193,43 @@ func _free_guy(guy_id : int):
 
 func create_tree(chunk : Chunk):
 	#TODO: make this into a working system for finding coherent spawn coords
-	var chunk_position : Vector2i = map.all_chunks.find_key(chunk) * map.chunk_size * Cell.SIZE
-	var offset : Vector2i = map.chunk_size * Cell.SIZE / 2
-	#var viable_coords : Array[Vector2i] = chunk.grid_cells.keys().filter(
-		#func(coord: Vector2i): 
-			#var cell : Cell = chunk.grid_cells[coord]
-			#if not cell.Tag == Cell.Biomes.ground:
-				#print('not ground %s' % coord)
-				#return false
-			#var global_coord = coord + chunk_offset
-			#var above := map.get_global_cell(global_coord)
-			#if not above.Tag == Cell.Biomes.sky:
-				#print("not sky %s" % above.Tag)
-				#return false
-			#return true
-	#)
-	#if viable_coords.is_empty():
-		#return
+	var global_offset : Vector2i = map.all_chunks.find_key(chunk) * map.chunk_size
+	var viable_coords : Array[Vector2i] = chunk.grid_cells.keys().filter(
+		func(coord: Vector2i): 
+			var cell : Cell = chunk.grid_cells[coord]
+			if cell.Tag == Cell.Biomes.ground:
+				var above := map.get_global_cell(coord + global_offset + Vector2i.UP)
+				return false if not above else above.Tag == Cell.Biomes.sky
+			if cell.Tag == Cell.Biomes.sky:
+				var below := map.get_global_cell(coord + global_offset + Vector2i.DOWN)
+				return false if not below else below.Tag == Cell.Biomes.ground
+	)
+	if viable_coords.is_empty():
+		return
+	var cell_origin : Vector2i = global_offset + viable_coords.pick_random() * Cell.SIZE
+	var cell_offset := Vector2i(Cell.SIZE.x, Cell.SIZE.y/2)
 	var data = {
-		'position': chunk_position + offset,
+		'position': cell_origin,
 		'height': 3,
 		'rng_seed' : randi()
 	}
-	print("Spawning Tree: %s" % data)
 	var new_tree = tree_spawner.spawn(data)
 	return new_tree
 
 
 func _spawn_tree(data):
-	var new_tree : Treee = tree_prefab.instantiate()
+	var new_tree : Arbor = tree_prefab.instantiate()
 	new_tree.position = data.position
 	new_tree.generate(data.rng_seed)
+	new_tree.tree_exited.connect(_free_tree.bind(new_tree))
+	all_trees.append(new_tree)
+	print("Spawned Tree: %s" % data)
 	return new_tree
+
+
+func _free_tree(tree : Arbor):
+	print("Despawned Tree: %s" % tree)
+	assert(all_trees.has(tree))
+	all_trees.erase(tree)
+	if is_instance_valid(tree) and not tree.is_queued_for_deletion():
+		tree.queue_free()

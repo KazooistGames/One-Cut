@@ -1,7 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://6g65nfclhdfm"]
+[gd_scene format=3 uid="uid://6g65nfclhdfm"]
 
 [ext_resource type="Script" uid="uid://brgfamains5m5" path="res://Scenes/Foliage/tree.gd" id="1_ki5wo"]
 
-[node name="Tree" type="Node2D"]
-z_index = -1
+[node name="Tree" type="Node2D" unique_id=1977621691]
 script = ExtResource("1_ki5wo")

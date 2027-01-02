@@ -13,6 +13,13 @@ const DUEL_IDLE_TIMEOUT := 60.0
 signal loading()
 signal loaded()
 
+enum RENDER_ORDER{
+	TILE_BACKGROUND,
+	TILE_FOREGROUND,
+	OBSTACLE,
+	GUY,
+	FOLIAGE
+}
 
 # collision layers:
 enum LAYER{

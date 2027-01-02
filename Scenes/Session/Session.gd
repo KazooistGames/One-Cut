@@ -161,7 +161,7 @@ func _unregister(peer_id: int) -> void:
 	print("%s: unregistered player %s" % [multiplayer.get_unique_id(), peer_id])
 
 func _on_connection_failed():
-	_fail(0)
+	_fail(0 as Error)
 	return
 
 

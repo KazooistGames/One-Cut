@@ -1,5 +1,5 @@
 
-class_name Treee extends Node2D
+class_name Arbor extends Node2D
 
 const bottom_section_index := 3
 const limb_section_index := 1

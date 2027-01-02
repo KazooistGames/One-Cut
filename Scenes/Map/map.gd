@@ -106,7 +106,7 @@ func add_chunk(data: Dictionary) -> void:
 	new_chunk.generate(data.seed)  # must be synchronous
 	new_chunk.position = coords * chunk_size * Cell.SIZE
 	all_chunks[coords] = new_chunk
-	apply_edits(coords)
+	#apply_edits(coords)
 	chunk_box.add_child(new_chunk)
 	chunked.emit(new_chunk)
 
@@ -133,6 +133,7 @@ func request_snapshot() -> void:
 		receive_snapshot.rpc_id(id, records, edits)
 
 
+
 @rpc("authority", "reliable")
 func receive_snapshot(new_records: Array, new_edits: Dictionary) -> void:
 	_clear_local()
@@ -156,49 +157,22 @@ func _clear_local() -> void:
 	is_complete = false
 
 				
-
-func margin(coords: Vector2i, side: Vector2i, template: Cell) -> void:
-	assert(side in Chunk.DIRECTIONS)
-	var strip: Dictionary[Vector2i, Cell] = {}
-	var last: Vector2i = chunk_size - Vector2i.ONE
-	var length: int = chunk_size.x if side.y != 0 else chunk_size.y
-
-	for i in range(length):
-		var cell_coords := Vector2i(i, i)
-		if side.x != 0:
-			cell_coords.x = last.x if side.x > 0 else 0
-		if side.y != 0:
-			cell_coords.y = last.y if side.y > 0 else 0
-		strip[cell_coords] = template
-
-	paint(coords, strip)
-
-	
-## Sever-level painter with ergonomic functions
-func paint(coords : Vector2i, cells : Dictionary[Vector2i, Cell]):
-	assert(multiplayer.is_server())
-	var data := {}
-	for cell_coord in cells:
-		# we pass in a real cell, but find the index from default template list
-		var index := Cell.Default_Templates.find(cells[cell_coord])
-		if index == -1:
-			push_error("Cell at %s is not a default template" % cell_coord)
-			continue
-		data[cell_coord] = index
-	apply_paint.rpc(coords, data)
-	
-## asserts and replicates edit data
-@rpc("authority", "call_local", "reliable")
-func apply_paint(coords : Vector2i, data : Dictionary):
-	edits.get_or_add(coords, {}).merge(data, true)
-	if all_chunks.has(coords):
-		apply_edits(coords)
-
-## Used by RPCs and MultiplayerSpawners to assert hand-carved content into chunks
-func apply_edits(coords : Vector2i):
-	for cell_coord in edits.get(coords, {}):
-		var cell_value := Cell.Default_Templates[edits[coords][cell_coord]]
-		all_chunks[coords].set_cell(cell_coord, cell_value)
+#
+#func margin(coords: Vector2i, side: Vector2i, template: Cell) -> void:
+	#assert(side in Chunk.DIRECTIONS)
+	#var strip: Dictionary[Vector2i, Cell] = {}
+	#var last: Vector2i = chunk_size - Vector2i.ONE
+	#var length: int = chunk_size.x if side.y != 0 else chunk_size.y
+#
+	#for i in range(length):
+		#var cell_coords := Vector2i(i, i)
+		#if side.x != 0:
+			#cell_coords.x = last.x if side.x > 0 else 0
+		#if side.y != 0:
+			#cell_coords.y = last.y if side.y > 0 else 0
+		#strip[cell_coords] = template
+#
+	#paint(coords, strip)
 		
 func build_constraints(coords : Vector2i) -> Array:
 	var constraints := []
