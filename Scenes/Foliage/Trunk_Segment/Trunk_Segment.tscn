@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://dgk4xttwme3wq"]
+[gd_scene format=3 uid="uid://dgk4xttwme3wq"]
 
 [ext_resource type="Texture2D" uid="uid://comeot1ww6vaa" path="res://Scenes/Foliage/Trunk_Segment/tree_1.png" id="1_jhhvg"]
 [ext_resource type="Script" uid="uid://cxy5p157duw7j" path="res://Scenes/Foliage/Trunk_Segment/trunk_segment.gd" id="1_xgxjs"]
@@ -7,16 +7,16 @@
 resource_local_to_scene = true
 size = Vector2(10, 2)
 
-[node name="Trunk_Segment" type="StaticBody2D"]
+[node name="Trunk_Segment" type="StaticBody2D" unique_id=1724225876]
 collision_layer = 16
 script = ExtResource("1_xgxjs")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=187396781]
 texture = ExtResource("1_jhhvg")
 region_enabled = true
 region_rect = Rect2(0, 0, 24, 24)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=291684395]
 position = Vector2(0, 8)
 shape = SubResource("RectangleShape2D_uxpll")
 disabled = true

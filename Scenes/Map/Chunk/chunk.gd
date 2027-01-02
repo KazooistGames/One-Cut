@@ -1,13 +1,12 @@
 class_name Chunk extends Node2D
 
-#const DEFAULT_SIZE := Vector2i(4,3)
+const DEBUG := false
 const MAX_CONTRADICTIONS := 200 # arbitrary, tune it
 const DIRECTIONS : Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
 signal collapsed_cell
 signal initialized
 signal generated(success: bool)
-#signal tiled
 
 var size := Vector2i.ZERO
 var pinned_cells : Dictionary[Vector2i, Cell]
@@ -21,18 +20,26 @@ var contradictions := 0
 var contradiction_coordinates := Vector2i.ZERO
 var total_contradictions := 0
 
-var corner_min : Vector2i:
+var grid_rect : Rect2i:
 	get():
-		return grid_candidates.keys().reduce(func(a, b): return a.min(b))
+		var top_left = grid_candidates.keys().reduce(func(a, b): return a.min(b))
+		var bottom_right = grid_candidates.keys().reduce(func(a, b): return a.max(b))
+		return Rect2i(top_left, bottom_right-top_left)
 
-var corner_max : Vector2i:
+var bounds: Rect2i:
 	get():
-		return grid_candidates.keys().reduce(func(a, b): return a.max(b))
-
-## area by number of cells
-var actual_size : Vector2i:
-	get():
-		return corner_max - corner_min + Vector2i.ONE
+		if grid_candidates.is_empty():
+			return Rect2i()
+			
+		var keys := grid_candidates.keys()
+		var rect := Rect2i(keys[0], Vector2i.ONE)
+		
+		for coord: Vector2i in keys:
+			rect = rect.expand(coord)
+			rect = rect.expand(coord + Vector2i.ONE) # Ensures inclusive size
+		var cell_scale := size * Cell.SIZE
+		return Rect2i(global_position, rect.size * cell_scale)
+		
 
 
 # --- Setup and generation ---
@@ -114,17 +121,9 @@ func set_cell(coord : Vector2i, cell : Cell, propagate := true, pin := false):
 		queue_neighbors(coord)
 		if grid_cells.size() == grid_candidates.size():
 			collapsed_cell.emit()
-			
-	cell.render(self, coord * Cell.SIZE)
+	if DEBUG:
+		cell.render(self, coord * Cell.SIZE)
 
-
-#func refresh_tile(coord : Vector2i):
-	#if is_instance_valid(grid_tiles.get(coord)):
-		#grid_tiles[coord].queue_free()
-	#var tile : Tile = load("res://Scenes/Map/Tile/tile.tscn").instantiate()
-	#tile.apply(self, coord)
-	#add_child(tile)
-	#grid_tiles[coord] = tile
 
 # --- Propagation ---
 
@@ -205,25 +204,9 @@ func repropagate():
 	drain_queue()
 
 
-# --- Tiles ---
-
-#func tile_over():
-	##var tile_prefab := load("res://Scenes/Map/Tile/tile.tscn")
-	## starts from -1 so that we always tile over the leading-edge cells
-	#for x in range(-1, size.x):
-		#for y in range(-1, size.y):
-			#var coord := Vector2i(x, y)
-			#refresh_tile(coord)
-	#tiled.emit()
-
-
-
-
-# --- Tiles ---
-
 func edge_coords(side : Vector2i) -> Array[Vector2i]:
-	var low := corner_min
-	var high := corner_max
+	var low := grid_rect.position
+	var high := grid_rect.end
 	var results : Array[Vector2i] = []
 	for coord in grid_candidates:
 		if (side == Vector2i.LEFT and coord.x == low.x) \

@@ -10,18 +10,19 @@ const CORNERS: Array[Vector2i] = [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, 
 
 signal synced      # client: the snapshot has been built
 signal completed   # server: the map is safe to send
+signal chunked(chunk : Chunk)
 
 var records: Array[Dictionary] = []  # spawn data for every chunk
 var is_complete := false
 # delete: var spawner
 
 var edits := {} # chunk coords -> {cell coord: template index}
+## Size of each chunk, in cells. Use raw_chunk_size for transform-size
 var chunk_size := Vector2i(4, 3)
 var all_chunks : Dictionary[Vector2i, Chunk] = {}
 var chunk_box : Node2D
 
 var all_tiles: Dictionary[Vector2i, Tile] = {}
-
 
 var raw_chunk_size: Vector2i:
 	get():
@@ -75,7 +76,7 @@ func create_chunk(coords: Vector2i, rng_seed: int, pins: Dictionary[Vector2i, Ce
 	})
 	if DEBUG:
 		print("Creating chunk at %s, seed %s" % [coords, rng_seed])
-
+	
 # server only
 func extrude_chunk(origin : Vector2i, direction : Vector2i, rng_seed : int, pins : Dictionary[Vector2i, Cell] = {}) -> Vector2i:
 	assert(multiplayer.is_server())
@@ -93,24 +94,21 @@ func extrude_chunk(origin : Vector2i, direction : Vector2i, rng_seed : int, pins
 @rpc("authority", "call_local", "reliable")
 func add_chunk(data: Dictionary) -> void:
 	records.append(data)
-	chunk_box.add_child(_build_chunk(data))
-
-# replaces _spawn_chunk
-func _build_chunk(data: Dictionary) -> Chunk:
 	var coords: Vector2i = data.coords
-	var chunk: Chunk = chunk_prefab.instantiate()
-	chunk.name = "Chunk_%d_%d" % [coords.x, coords.y]
+	var new_chunk: Chunk = chunk_prefab.instantiate()
+	new_chunk.name = "Chunk_%d_%d" % [coords.x, coords.y]
 	chunk_size = data.size
-	chunk.initialize(chunk_size)
+	new_chunk.initialize(chunk_size)
 	for c in data.constraints:
-		chunk.add_virtual_constraint(c.coord, [Cell.Default_Templates[c.cell]], c.side)
+		new_chunk.add_virtual_constraint(c.coord, [Cell.Default_Templates[c.cell]], c.side)
 	for coord in data.pins:
-		chunk.set_cell(coord, Cell.Default_Templates[data.pins[coord]], true, true)
-	chunk.generate(data.seed)  # must be synchronous
-	chunk.position = coords * chunk_size * Cell.SIZE
-	all_chunks[coords] = chunk
+		new_chunk.set_cell(coord, Cell.Default_Templates[data.pins[coord]], true, true)
+	new_chunk.generate(data.seed)  # must be synchronous
+	new_chunk.position = coords * chunk_size * Cell.SIZE
+	all_chunks[coords] = new_chunk
 	apply_edits(coords)
-	return chunk
+	chunk_box.add_child(new_chunk)
+	chunked.emit(new_chunk)
 
 # server: call once the whole map is built
 @rpc("authority", "call_local", "reliable")
@@ -232,20 +230,8 @@ func get_global_cell(pos: Vector2i) -> Cell:
 		return null
 	return chunk.grid_cells.get(pos - chunk_pos * chunk_size)
 
-func refresh_tile(pos: Vector2i) -> void:
-	if all_tiles.has(pos):
-		all_tiles[pos].queue_free()
-	var tile: Tile = preload("res://Scenes/Map/Tile/tile.tscn").instantiate()
-	tile.apply(pos)
-	add_child(tile)
-	all_tiles[pos] = tile
+# TILES
 
-### Tiles just one chunk, doing its best on borders. Can cause overlap or improper rendering if adjacent chunks are tiled this way. Prefer using tile_all_cells().
-#func tile_chunk(chunk_pos: Vector2i) -> void:
-	#var origin := chunk_pos * chunk_size
-	#for x in range(-1, chunk_size.x):
-		#for y in range(-1, chunk_size.y):
-			#refresh_tile(origin + Vector2i(x, y))
 
 ## Tiles over every cell in a chunk agnostic way - should lead to most accurate, 1-for-1 render.
 func tile_all_cells() -> void:
@@ -259,13 +245,20 @@ func tile_all_cells() -> void:
 
 	for pos in positions:
 		refresh_tile(pos)
-		
+
+func refresh_tile(pos: Vector2i) -> void:
+	if all_tiles.has(pos):
+		all_tiles[pos].queue_free()
+	var tile: Tile = preload("res://Scenes/Map/Tile/tile.tscn").instantiate()
+	tile.apply(pos)
+	add_child(tile)
+	all_tiles[pos] = tile
+	
 func clear_all_tiles() -> void:
 	for tile : Tile in all_tiles.values():
 		tile.queue_free()
 	all_tiles.clear()
-		
-		
+			
 func toggle_tiles():
 	for coord in all_tiles:
 		all_tiles[coord].toggle_visibility()

@@ -6,6 +6,7 @@ Provides server-level logic and game-domain specific map generation
 '''
 #TODO: Add parallaxing system
 
+const DEBUG := false
 
 signal reset
 signal spawned_guy(id, guy)
@@ -46,7 +47,9 @@ func build_map(chunk_size: Vector2i, rng_seed: int, frontier_moves: Array = [], 
 	for direction in frontier_moves:
 		frontier = map.extrude_chunk(frontier, direction, rng.randi())
 	#TODO: connect call-back to attempt a tree spawn every time we pad sky
+	map.chunked.connect(create_tree)
 	_pad_map(padding)
+	map.chunked.disconnect(create_tree)
 	map.complete.rpc()
 
 
@@ -87,14 +90,14 @@ func _pad_map(padding : Dictionary[Vector2i, Cell] = {}):
 		if dir_pins.has(Vector2i.LEFT):
 			var left_pins = dir_pins.get(Vector2i.LEFT)
 			var cursor = coords.x
-			print("World padding LEFT from %s" % coords)
+			#print("World padding LEFT from %s" % coords)
 			while(cursor >= low.x): 
 				cursor = map.extrude_chunk(coords, Vector2i.LEFT, 0, left_pins).x
 	
 		if dir_pins.has(Vector2i.RIGHT):
 			var right_pins = dir_pins.get(Vector2i.RIGHT)
 			var cursor = coords.x
-			print("World padding RIGHT from %s" % coords)
+			#print("World padding RIGHT from %s" % coords)
 			while(cursor <= high.x):
 				cursor = map.extrude_chunk(coords, Vector2i.RIGHT, 0, right_pins).x	
 				
@@ -109,14 +112,14 @@ func _pad_map(padding : Dictionary[Vector2i, Cell] = {}):
 		# pad upward with sky first, guaranteeing we patch holes with sky in a robust way
 		if dir_pins.has(Vector2i.UP):
 			var up_pins = dir_pins.get(Vector2i.UP)
-			print("World padding UP from %s" % coords)
+			#print("World padding UP from %s" % coords)
 			var cursor = coords.y
 			while(cursor >= low.y): 
 				cursor = map.extrude_chunk(coords, Vector2i.UP, 0, up_pins).y
 				
 		if dir_pins.has(Vector2i.DOWN):
 			var down_pins = dir_pins.get(Vector2i.DOWN)
-			print("World padding DOWN from %s" % coords)
+			#print("World padding DOWN from %s" % coords)
 			var cursor = coords.y
 			while(cursor <= high.y): 
 				cursor = map.extrude_chunk(coords, Vector2i.DOWN, 0, down_pins).y
@@ -182,16 +185,38 @@ func _free_guy(guy_id : int):
 	all_guys.erase(guy_id)	
 	return
 	
+
 func create_tree(chunk : Chunk):
-	#loop over columns
-	#drop from top of chunk down until non-sky is found
-	#rule-out areas that are too short
-	#just spawn one for now
-	var data 
-	tree_spawner.spawn(data)
-	return
+	#TODO: make this into a working system for finding coherent spawn coords
+	var chunk_position : Vector2i = map.all_chunks.find_key(chunk) * map.chunk_size * Cell.SIZE
+	var offset : Vector2i = map.chunk_size * Cell.SIZE / 2
+	#var viable_coords : Array[Vector2i] = chunk.grid_cells.keys().filter(
+		#func(coord: Vector2i): 
+			#var cell : Cell = chunk.grid_cells[coord]
+			#if not cell.Tag == Cell.Biomes.ground:
+				#print('not ground %s' % coord)
+				#return false
+			#var global_coord = coord + chunk_offset
+			#var above := map.get_global_cell(global_coord)
+			#if not above.Tag == Cell.Biomes.sky:
+				#print("not sky %s" % above.Tag)
+				#return false
+			#return true
+	#)
+	#if viable_coords.is_empty():
+		#return
+	var data = {
+		'position': chunk_position + offset,
+		'height': 3,
+		'rng_seed' : randi()
+	}
+	print("Spawning Tree: %s" % data)
+	var new_tree = tree_spawner.spawn(data)
+	return new_tree
+
 
 func _spawn_tree(data):
-	var new_tree = tree_prefab.instantiate()
-	
+	var new_tree : Treee = tree_prefab.instantiate()
+	new_tree.position = data.position
+	new_tree.generate(data.rng_seed)
 	return new_tree
