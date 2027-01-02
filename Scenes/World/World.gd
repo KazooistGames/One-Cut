@@ -192,7 +192,7 @@ func _free_guy(guy_id : int):
 	
 
 func create_tree(chunk : Chunk):
-	#TODO: make this into a working system for finding coherent spawn coords
+	#TODO: add height-awareness for coherent tree spawns?
 	var global_offset : Vector2i = map.all_chunks.find_key(chunk) * map.chunk_size
 	var viable_coords : Array[Vector2i] = chunk.grid_cells.keys().filter(
 		func(coord: Vector2i): 

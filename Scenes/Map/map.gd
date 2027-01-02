@@ -57,6 +57,13 @@ func _input(event: InputEvent) -> void:
 		for chunk in all_chunks.values():
 			toggle_tiles()
 
+#TODO: tool that checks for exact match given a dict[coords, biome] to identify signature structures
+func find_signature(pattern : Dictionary[Vector2i, Cell]) -> Array[Vector2i]:
+	var results : Array[Vector2i] = []
+	#apply pattern coordinates like a stencil
+	#return array of coordinates
+	#each coordinate is top-left corner of bounding box for the pattern
+	return results
 
 ## server side data-creation, used to seed a replicated spawn
 func create_chunk(coords: Vector2i, rng_seed: int, pins: Dictionary[Vector2i, Cell] = {}) -> void:
