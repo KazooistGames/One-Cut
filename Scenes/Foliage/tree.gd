@@ -17,7 +17,7 @@ static var Trunk_Sprite : CompressedTexture2D = null :
 		return Trunk_Sprite
 
 
-var trunk_segments : Dictionary[TrunkType, Sprite2D] = {}
+var all_trunk_segments : Dictionary[int, TrunkType] = {}
 var rng : RandomNumberGenerator
 
 
@@ -44,35 +44,38 @@ func generate(rng_seed : int) -> bool:
 			trunk_type = TrunkType.stump	
 		else:
 			trunk_type = rng.randi_range(2, 2)
+		all_trunk_segments[index] = trunk_type	
+		
+		
+		
+		_build_trunk()
 
-		_extend_trunk(trunk_type)
-
-
-	
 	return true
 	
 func clear():
-	for segment in trunk_segments.values():
+	for segment in all_trunk_segments.values():
 		segment.queue_free()
-	trunk_segments.clear()
+	all_trunk_segments.clear()
 	
 
-func _extend_trunk(trunk_type : TrunkType):
-	assert(trunk_type * SPRITE_DIMENSIONS.y < Trunk_Sprite.get_size().y)
-	
-	var new_trunk_segment := Sprite2D.new()
-	new_trunk_segment.region_enabled = true
-	new_trunk_segment.texture = Trunk_Sprite
-	
-	var x = 0
-	var y = SPRITE_DIMENSIONS.y * trunk_type
-	var w = SPRITE_DIMENSIONS.x
-	var h = SPRITE_DIMENSIONS.y
-	new_trunk_segment.region_rect = Rect2(x, y, w, h)
-	new_trunk_segment.flip_h = rng.randf() > 0.5
-	
-	var vertical_offset = -24 * trunk_segments.size()
-	new_trunk_segment.position = Vector2(0, vertical_offset)
-	trunk_segments[trunk_type] = new_trunk_segment	
-	add_child(new_trunk_segment)
-	
+func _build_trunk():
+	for index : int in all_trunk_segments.keys():
+		var trunk_type = all_trunk_segments[index]
+		assert(trunk_type * SPRITE_DIMENSIONS.y < Trunk_Sprite.get_size().y)
+		
+		var trunk_sprite := Sprite2D.new()
+		trunk_sprite.region_enabled = true
+		trunk_sprite.texture = Trunk_Sprite
+		
+		var x = 0
+		var y = SPRITE_DIMENSIONS.y * trunk_type
+		var w = SPRITE_DIMENSIONS.x
+		var h = SPRITE_DIMENSIONS.y
+		trunk_sprite.region_rect = Rect2(x, y, w, h)
+		trunk_sprite.flip_h = rng.randf() > 0.5
+		
+		var vertical_offset = -24 * all_trunk_segments.size()
+		trunk_sprite.position = Vector2(0, vertical_offset)
+
+		add_child(trunk_sprite)
+		

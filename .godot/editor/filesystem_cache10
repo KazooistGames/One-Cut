@@ -13,8 +13,8 @@ deadband.gd::GDScript::5811599043775589786::1798646399::0::1::::Deadband<>Node<>
 Interlock.gd::GDScript::4031524594267196936::1798585594::0::1::::InterlockGate<>RefCounted<><>0<>0<><>::
 Interrupt.gd::GDScript::6414111238743586760::1798585594::0::1::::InterruptGate<>RefCounted<><>0<>0<><>::
 Kazooist.gd::GDScript::7332792318783302546::1798837002::0::1::::Kazooist<>Node<><>0<>0<><>::
-::res://_resources/::1798690241
-cursor2.png::CompressedTexture2D::6834650090918362078::1798912101::1798912176::1::::<><><>0<>0<>3794f9a0f1311450b5dec0698a6163ef<>res://.godot/imported/cursor2.png-5d8b73b507c833ef39481f3a4229d5b4.ctex::
+::res://_resources/::1798912940
+cursor2.png::CompressedTexture2D::6834650090918362078::1798912916::1798912940::1::::<><><>0<>0<>3794f9a0f1311450b5dec0698a6163ef<>res://.godot/imported/cursor2.png-5d8b73b507c833ef39481f3a4229d5b4.ctex::
 cursor.png::CompressedTexture2D::6340940547708135580::1798690150::1798690167::1::::<><><>0<>0<>ea4c91e8f08b0a394115b57a32e97d7d<>res://.godot/imported/cursor.png-e198ef3df9580bafca97fa42b48eb7b2.ctex::
 logo.png::CompressedTexture2D::651320891884017605::1798559147::1798559149::1::::<><><>0<>0<>e64d16dd07e7a5b6fd4e8e6a5d7bd8a6<>res://.godot/imported/logo.png-1809b90be64d4aaaa3331441ce189d94.ctex::
 logo_down.png::CompressedTexture2D::3997704655728629127::1798564834::1798564974::1::::<><><>0<>0<>77fb8e8004b164bd181c7df827415c88<>res://.godot/imported/logo_down.png-e8d35bfa2b8f5d59f4c992f69b65164b.ctex::
@@ -49,10 +49,10 @@ Personality.tscn::PackedScene::8489603715303274481::1761608769::0::1::::<><><>0<
 beahviour_patrol.gd::GDScript::4932135581729908286::1761608843::0::1::::<>Behaviour<><>0<>0<><>::
 behaviour.gd::GDScript::3979267557483137804::1761608819::0::1::::Behaviour<>Node<><>0<>0<><>::
 behaviour_fight.gd::GDScript::8393766143097719366::1761608819::0::1::::<>Behaviour<><>0<>0<><>::
-::res://Scenes/Foliage/::1798911466
+::res://Scenes/Foliage/::1798912570
 limb.gd::GDScript::3287016700950742529::1798900305::0::1::::<>Node2D<><>0<>0<><>::
 Limb.tscn::PackedScene::7587545358768368338::1766420554::0::1::::<><><>0<>0<><>::uid://bm3ixjwm8l026::::res://Scenes/Foliage/limb.gd
-tree.gd::GDScript::3592321507689642638::1798911466::0::1::::Arbor<>StaticBody2D<><>0<>0<><>::
+tree.gd::GDScript::3592321507689642638::1798912570::0::1::::Arbor<>StaticBody2D<><>0<>0<><>::
 Tree.tscn::PackedScene::2190176910529693098::1798911012::0::1::::<><><>0<>0<><>::uid://brgfamains5m5::::res://Scenes/Foliage/tree.gd
 ::res://Scenes/Foliage/Branch_Segment/::1774254566
 branch_1.png::CompressedTexture2D/CompressedTexture2D::1117986412219667561::1774254566::1751760520::1::::<><><>0<>0<>fdc7f39e447bfdbcb49c011fb898c119<>res://.godot/imported/branch_1.png-3150f863a3c8746c0d00fdc33aeab24a.ctex::
@@ -152,7 +152,7 @@ chunk.tscn::PackedScene::5606746356552463556::1797785386::0::1::::<><><>0<>0<><>
 ::res://Scenes/Map/Tile/::1798659394
 tile.gd::GDScript::6991246086965827661::1798659394::0::1::::Tile<>Node2D<><>0<>0<><>::
 tile.tscn::PackedScene::2359735068340850669::1795814713::0::1::::<><><>0<>0<><>::uid://c6uu2iw2wajdd::::res://Scenes/Map/Tile/tile.gd
-::res://Scenes/Map/Tile/background/::1798686275
+::res://Scenes/Map/Tile/background/::1798913113
 ___c.png::CompressedTexture2D::3216033927158820205::1798488654::1798477441::1::::<><><>0<>0<>f26aef3ed6c85fd990177f96a1995e2b<>res://.godot/imported/___c.png-ff5ebe7bbccfded13ecc0c82eb25abfa.ctex::
 ___d.png::CompressedTexture2D::8301834888858382818::1797722280::1797722299::1::::<><><>0<>0<>48f8e6505f1b4c7f39aa4f65964a8193<>res://.godot/imported/___d.png-65e016e582a600985e16c1dab63f7865.ctex::
 ___s.png::CompressedTexture2D::5310973393168784019::1798468422::1798468448::1::::<><><>0<>0<>8e8752618cbdca4ccaf9ded8b1312637<>res://.godot/imported/___s.png-df4ad47fcae29b7d03ce2805bfdb020c.ctex::
@@ -200,6 +200,7 @@ cdcd.png::CompressedTexture2D::8508521150931565031::1795814713::1795814713::1:::
 cddc.png::CompressedTexture2D::1537035635086601747::1795814713::1795814713::1::::<><><>0<>0<>8001cbefa4205cdf36d459b354203127<>res://.godot/imported/cddc.png-b13e83df6ea1717c01330ce4dce26ee8.ctex::
 cddd.png::CompressedTexture2D::2545176794818544508::1798663028::1798686275::1::::<><><>0<>0<>b4d50458bc65de5363940e6ee1a1176e<>res://.godot/imported/cddd.png-df41e7a8daeb671284b98ee0d2095664.ctex::
 cdsd.png::CompressedTexture2D::6297171205073636917::1798663032::1798686275::1::::<><><>0<>0<>0e9e4d8db44ca1ded6ae40e5fbe467f0<>res://.godot/imported/cdsd.png-3078c00836d5721373664d6f3b909b67.ctex::
+cdss.png::CompressedTexture2D::2737196180648764927::1798913039::1798913058::1::::<><><>0<>0<>bc1a10dca8edda52625f9b992fc8d158<>res://.godot/imported/cdss.png-477aae2782f92714475deef74800146f.ctex::
 cd_d.png::CompressedTexture2D::4627287979724131464::1798659824::1798659832::1::::<><><>0<>0<>29f76b19895b15db80b53560761263e4<>res://.godot/imported/cd_d.png-de21de57a30859b16f481cd1f0ef987f.ctex::
 cd__.png::CompressedTexture2D::6542917399836967449::1795814713::1795814713::1::::<><><>0<>0<>ef2cb8b3a77c5eb3cddeac28e4c9fa3e<>res://.godot/imported/cd__.png-fac9a3d097c37523774525640683802f.ctex::
 cscc.png::CompressedTexture2D::196743414457004391::1797722245::1797722299::1::::<><><>0<>0<>6b1f986530d9107d480729944c4df697<>res://.godot/imported/cscc.png-e9fcf0274297ef51aef2e6a2191e590a.ctex::
@@ -208,6 +209,7 @@ cscs.png::CompressedTexture2D::382234460044254936::1797722241::1797722300::1::::
 csdc.png::CompressedTexture2D::4760541573252904089::1798661343::1798661687::1::::<><><>0<>0<>4a2ddcf22d764fbdf7518216d4485c73<>res://.godot/imported/csdc.png-9a7438dbbdc5cf6de92454bba9a9c2f4.ctex::
 csdd.png::CompressedTexture2D::7501801430816503660::1798663346::1798686275::1::::<><><>0<>0<>fc93746885d4714a4a3a142523d6ebb8<>res://.godot/imported/csdd.png-bff0e3dc418d356ba8f3f67b21a34025.ctex::
 csds.png::CompressedTexture2D::6536641484241879722::1798665683::1798686275::1::::<><><>0<>0<>639f06765a2cbfd6e4c4f5f17d68fd66<>res://.godot/imported/csds.png-41fddd9c1fdd3fef3903668e55ace776.ctex::
+csss.png::CompressedTexture2D::3461347844058003159::1798913113::1798913130::1::::<><><>0<>0<>90eff17f687070d67c57f5747abba0f8<>res://.godot/imported/csss.png-ff29417f03a114455c365a93d3145a09.ctex::
 cs_s.png::CompressedTexture2D::2401788276572497238::1798665657::1798686275::1::::<><><>0<>0<>f8735fb299a388236ff757706e5a70b6<>res://.godot/imported/cs_s.png-b73326e3c4afcfa486e63f41e3e93ae9.ctex::
 cs__.png::CompressedTexture2D::7033048109611374539::1798661314::1798661687::1::::<><><>0<>0<>9f1bffabca6047e3ce6db3d1203079e8<>res://.godot/imported/cs__.png-87ba09b0d78565d38196cb82ed7d85dc.ctex::
 c_c_.png::CompressedTexture2D::2488661330840608667::1797722258::1797722300::1::::<><><>0<>0<>eb868be20d96f9f6cf338e59b0738553<>res://.godot/imported/c_c_.png-c41f7f2fa5b999c17ac0e9bb16c47515.ctex::
@@ -220,6 +222,7 @@ dcdd.png::CompressedTexture2D::4612337499410537692::1798912159::1798912176::1:::
 dcds.png::CompressedTexture2D::222639790748900145::1798663108::1798686275::1::::<><><>0<>0<>f5adfee054800da63845e90c08cba771<>res://.godot/imported/dcds.png-f68256a5a0a4f4015c65f1be53e03f9f.ctex::
 dcd_.png::CompressedTexture2D::4151322359441765993::1798663066::1798686275::1::::<><><>0<>0<>6027cc0cec2d7f5e75d493029b35799d<>res://.godot/imported/dcd_.png-e4b4875d859ae125e2f24ee68f399f3a.ctex::
 dcsd.png::CompressedTexture2D::6928158506232802456::1797722228::1797722300::1::::<><><>0<>0<>bb83b845d7ad626a08b7b9afaac255f1<>res://.godot/imported/dcsd.png-01744cff1dbd1847f58256f4b968f3e3.ctex::
+dcss.png::CompressedTexture2D::8700079388446991478::1798913055::1798913058::1::::<><><>0<>0<>32e266b3591fa13b2c2b402c2435d4ff<>res://.godot/imported/dcss.png-0bbab1ce3480405a7147d7f713c8a9f0.ctex::
 dc__.png::CompressedTexture2D::860640474943848160::1795814713::1795814713::1::::<><><>0<>0<>5efaa0c01e62870315113a40ee3a637d<>res://.godot/imported/dc__.png-ea624ee6cd5bc58e54c8326d967ff5bf.ctex::
 ddcc.png::CompressedTexture2D::6462516246678896055::1795814713::1795814713::1::::<><><>0<>0<>e14efcaa5394fbaf2781b78d392f7956<>res://.godot/imported/ddcc.png-1f16b2db625789d5493c570ca5c325ff.ctex::
 ddcd.png::CompressedTexture2D::6238412087730781545::1795814713::1795814713::1::::<><><>0<>0<>04bf2ba6cf7686cc96dfd7c71a465baf<>res://.godot/imported/ddcd.png-8685229499518ff707bd02ac6f6faffb.ctex::
@@ -260,6 +263,7 @@ scdc.png::CompressedTexture2D::8639038159674197265::1797722187::1797722299::1:::
 scdd.png::CompressedTexture2D::6699464816726590995::1798663337::1798686275::1::::<><><>0<>0<>dcf8e0f5b237cc7be67a068e70bdb6ae<>res://.godot/imported/scdd.png-6b1b642d1047036e7e54be228498b3e9.ctex::
 scsc.png::CompressedTexture2D::7749492987953525694::1797722183::1797722299::1::::<><><>0<>0<>5f3ddacf378dd208fcd84b4ef7ceb348<>res://.godot/imported/scsc.png-9e52750145057038954ac5a704db0948.ctex::
 scsd.png::CompressedTexture2D::6906734443512766216::1798665676::1798686275::1::::<><><>0<>0<>335757251e31cd92cd8facfff995b61f<>res://.godot/imported/scsd.png-9205ac37cc911ac109dabfb9c6f37b95.ctex::
+scss.png::CompressedTexture2D::1268227017604535912::1798913108::1798913130::1::::<><><>0<>0<>fb04442077f1406830e7c4c96e47fd05<>res://.godot/imported/scss.png-859dc5385b4c64bb9a1cffc4ca56f15b.ctex::
 scs_.png::CompressedTexture2D::4520139202039619364::1798665648::1798686275::1::::<><><>0<>0<>9e504803f5c8cc951d85e640643d638b<>res://.godot/imported/scs_.png-6faf9f9bd3275325337213ccabbe22e9.ctex::
 sc__.png::CompressedTexture2D::7773682602593129324::1798661307::1798661687::1::::<><><>0<>0<>d5fa4c8db8265331dc153d5477d6d36e<>res://.godot/imported/sc__.png-bae707d5994a906fdef140c3dd959464.ctex::
 sdcc.png::CompressedTexture2D::2659011867247374204::1797722178::1797722299::1::::<><><>0<>0<>936dff63757704b7e86d52296f788faa<>res://.godot/imported/sdcc.png-5970e7f0209749a00e6dc61f7eb2e600.ctex::
@@ -276,7 +280,7 @@ sd_d.png::CompressedTexture2D::2533243813320516962::1798656017::1798656204::1:::
 sd__.png::CompressedTexture2D::8971693530460858198::1798468535::1798468550::1::::<><><>0<>0<>325b8c530cc45e7e5da8f13a23e3288e<>res://.godot/imported/sd__.png-e383802b417d73081c30c5585a0d95b9.ctex::
 sscc.png::CompressedTexture2D::6651687596656614126::1797722134::1797722299::1::::<><><>0<>0<>a70c096e6771393500685c1167e309f6<>res://.godot/imported/sscc.png-a8d2713da930afc01cd500f626e50045.ctex::
 sscd.png::CompressedTexture2D::3239822998408739560::1798665779::1798686275::1::::<><><>0<>0<>6920c29692b644d49a75ece904ebdf59<>res://.godot/imported/sscd.png-da2fd703b10ea9537203f415e0faf30c.ctex::
-sscs.png::CompressedTexture2D::3924890081396783424::1797722129::1797722299::1::::<><><>0<>0<>0e4d487505a467577aa3ce7148721ece<>res://.godot/imported/sscs.png-bcc1a98290f3872b4ca8b38bf85a76af.ctex::
+sscs.png::CompressedTexture2D::3924890081396783424::1798913123::1797722299::1::::<><><>0<>0<>0e4d487505a467577aa3ce7148721ece<>res://.godot/imported/sscs.png-bcc1a98290f3872b4ca8b38bf85a76af.ctex::
 ssc_.png::CompressedTexture2D::2135266177523053601::1798665747::1798686275::1::::<><><>0<>0<>4f607e506dd8e2f030ee9f0802507824<>res://.godot/imported/ssc_.png-b59e4800794ee7be61c67280969729fc.ctex::
 ssdc.png::CompressedTexture2D::2534274117679582439::1798665773::1798686275::1::::<><><>0<>0<>fd45da23eadddae18cabb9b6591b71e2<>res://.godot/imported/ssdc.png-25b6cc0b09756284d1d3df32211854bb.ctex::
 ssdd.png::CompressedTexture2D::6723246957164778570::1797722124::1797722299::1::::<><><>0<>0<>bdf971c039f55268fa55a7938c019512<>res://.godot/imported/ssdd.png-c3c4593b65829cee961f5373d0fbd69b.ctex::
