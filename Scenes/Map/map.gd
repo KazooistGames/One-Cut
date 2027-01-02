@@ -8,7 +8,7 @@ Handles replication.
 const DEBUG := false
 const CORNERS: Array[Vector2i] = [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]
 
-signal synced      # client: the snapshot has been built
+signal synchronized      # client: the snapshot has been built
 signal completed   # server: the map is safe to send
 signal chunked(chunk : Chunk)
 
@@ -113,35 +113,15 @@ func add_chunk(data: Dictionary) -> void:
 # server: call once the whole map is built
 @rpc("authority", "call_local", "reliable")
 func complete() -> void:
+	for coords in all_chunks.keys():
+		apply_edits(coords)
 	tile_all_cells()
 	is_complete = true
 	completed.emit()
 
+
 func clear_chunks() -> void:
 	_clear_all.rpc()
-
-
-@rpc("any_peer", "reliable")
-func request_snapshot() -> void:
-	# called by clients, answered by server
-	if not multiplayer.is_server():
-		return
-	var id := multiplayer.get_remote_sender_id()
-	if not is_complete:
-		await completed
-	if id in multiplayer.get_peers():  # they may have left while waiting
-		receive_snapshot.rpc_id(id, records, edits)
-
-
-
-@rpc("authority", "reliable")
-func receive_snapshot(new_records: Array, new_edits: Dictionary) -> void:
-	_clear_local()
-	edits = new_edits
-	for data in new_records:
-		add_chunk(data)
-	complete()
-	synced.emit()
 
 @rpc("authority", "call_local", "reliable")
 func _clear_all() -> void:
@@ -156,7 +136,37 @@ func _clear_local() -> void:
 	edits.clear()
 	is_complete = false
 
-				
+## Client calls this
+@rpc("any_peer", "reliable")
+func snapshot_request() -> void:
+	# called by clients, answered by server
+	if not multiplayer.is_server():
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if not is_complete: # SERVER waits here for itself to be completed
+		await completed
+	if id in multiplayer.get_peers():  # they may have left while we were completing
+		snapshot_synchronize.rpc_id(id, records, edits)
+
+
+
+@rpc("authority", "reliable")
+func snapshot_synchronize(new_records: Array, new_edits: Dictionary) -> void:
+	_clear_local()
+	edits = new_edits
+	for data in new_records:
+		add_chunk(data)
+	complete()
+	synchronized.emit()
+
+
+
+func apply_edits(chunk_coords : Vector2i):
+	for cell_coord in edits.get(chunk_coords, {}):
+		var template_index : int = edits[chunk_coords][cell_coord]
+		var cell_value := Cell.Default_Templates[template_index]
+		all_chunks[chunk_coords].set_cell(cell_coord, cell_value)
+			
 #
 #func margin(coords: Vector2i, side: Vector2i, template: Cell) -> void:
 	#assert(side in Chunk.DIRECTIONS)

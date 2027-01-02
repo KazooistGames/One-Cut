@@ -206,16 +206,19 @@ func create_tree(chunk : Chunk):
 	)
 	if viable_coords.is_empty():
 		return
-	var cell_origin : Vector2i = global_offset + viable_coords.pick_random() * Cell.SIZE
-	var cell_offset := Vector2i(Cell.SIZE.x, Cell.SIZE.y/2)
+	var cell_coords : Vector2i = viable_coords.pick_random()
+	var global_origin : Vector2i = (global_offset + cell_coords) * Cell.SIZE
+	if chunk.grid_cells[cell_coords].Tag == Cell.Biomes.sky:
+		global_origin += Vector2i(Cell.SIZE.x/2, Cell.SIZE.y * 0.75)
+	else:
+		global_origin += Vector2i(Cell.SIZE.x/2, -Cell.SIZE.y * 0.25) 
 	var data = {
-		'position': cell_origin,
+		'position': global_origin,
 		'height': 3,
 		'rng_seed' : randi()
 	}
 	var new_tree = tree_spawner.spawn(data)
 	return new_tree
-
 
 func _spawn_tree(data):
 	var new_tree : Arbor = tree_prefab.instantiate()
@@ -225,7 +228,6 @@ func _spawn_tree(data):
 	all_trees.append(new_tree)
 	print("Spawned Tree: %s" % data)
 	return new_tree
-
 
 func _free_tree(tree : Arbor):
 	print("Despawned Tree: %s" % tree)
