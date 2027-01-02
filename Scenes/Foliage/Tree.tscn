@@ -2,5 +2,7 @@
 
 [ext_resource type="Script" uid="uid://brgfamains5m5" path="res://Scenes/Foliage/tree.gd" id="1_ki5wo"]
 
-[node name="Tree" type="Node2D" unique_id=1977621691]
+[node name="Tree" type="StaticBody2D" unique_id=1512957142]
+collision_layer = 8
+collision_mask = 0
 script = ExtResource("1_ki5wo")

@@ -2,7 +2,7 @@
 class_name Guy extends CharacterBody2D
 
 const MASK_BASE = OneCut.LAYER.BOUNDARY + OneCut.LAYER.TERRAIN
-const MASK =  MASK_BASE + OneCut.LAYER.OBSTACLES + OneCut.LAYER.GUY 
+const MASK =  MASK_BASE + OneCut.LAYER.OBSTACLE + OneCut.LAYER.GUY 
 const MASK_DUCK = MASK_BASE
 const DUCK_DURATION := 0.1
 const COYOTE_PERIOD := 0.1

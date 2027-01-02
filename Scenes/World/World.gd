@@ -221,7 +221,7 @@ func create_tree(chunk : Chunk):
 	return new_tree
 
 func _spawn_tree(data):
-	var new_tree : Arbor = tree_prefab.instantiate()
+	var new_tree := Arbor.new()
 	new_tree.position = data.position
 	new_tree.generate(data.rng_seed)
 	new_tree.tree_exited.connect(_free_tree.bind(new_tree))

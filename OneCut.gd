@@ -21,12 +21,17 @@ enum RENDER_ORDER{
 	FOLIAGE
 }
 
-# collision layers:
+## Global collision layers for the game
 enum LAYER{
-	BOUNDARY = 1,
-	TERRAIN = 1 << 1,
-	OBSTACLES = 1 << 2,
-	GUY = 1 << 5,
+	## hard-boundaries
+	BOUNDARY = 1, 		
+	## generated map
+	TERRAIN = 1 << 1, 	
+	## smaller proc-gen geometry
+	OBSTACLE = 1 << 2,
+	## one-way collision 
+	PEDASTAL = 1 << 3,	
+	GUY = 1 << 5, 
 }
 
 
@@ -109,8 +114,8 @@ func _load_instance(next: Instance) -> void:
 		next.on_player_ready(1)
 	else:
 		# THIS IS WHERE ALL LOADING HAS TO HAPPEN FOR CLIENTS
-		World.map.request_snapshot.rpc_id(1)
-		await World.map.synced
+		World.map.snapshot_request.rpc_id(1) 
+		await World.map.synchronized
 		
 		# TRIGGERED ONLY ONCE WE ARE READY TO PLAY
 		_client_ready.rpc_id(1)
